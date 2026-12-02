@@ -47,16 +47,22 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0"
-                           Text="{Binding Name}"
-                           FontWeight="Medium"
-                           TextTrimming="CharacterEllipsis"
-                           ToolTip="{Binding CodeHex, StringFormat='Hardware VCP Code: {0}'}"
-                           VerticalAlignment="Center"
-                           Margin="0,0,10,0" />
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <TextBlock Text="{Binding Name}"
+                               FontWeight="Medium"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding CodeHex, StringFormat='Hardware VCP Code: {0}'}" />
+                    <TextBlock Text="{Binding Description}"
+                               Visibility="{Binding HasDescription, Converter={StaticResource BoolToVisibility}}"
+                               TextWrapping="Wrap"
+                               FontSize="11"
+                               Opacity="0.62"
+                               Margin="0,2,0,0" />
+                </StackPanel>
                 <ComboBox Grid.Column="1"
-                          MinWidth="155"
+                          MinWidth="150"
                           MaxWidth="195"
+                          VerticalAlignment="Center"
                           ItemsSource="{Binding Options}"
                           DisplayMemberPath="Label"
                           SelectedItem="{Binding SelectedOption, Mode=TwoWay}"
@@ -70,6 +76,12 @@
                            FontWeight="Medium"
                            TextTrimming="CharacterEllipsis"
                            ToolTip="{Binding CodeHex, StringFormat='Hardware VCP Code: {0}'}"
+                           Margin="0,0,0,2" />
+                <TextBlock Text="{Binding Description}"
+                           Visibility="{Binding HasDescription, Converter={StaticResource BoolToVisibility}}"
+                           TextWrapping="Wrap"
+                           FontSize="11"
+                           Opacity="0.62"
                            Margin="0,0,0,4" />
                 <TextBlock Text="{Binding CurrentValueLabel}" Opacity="0.72" FontSize="11" Margin="0,0,0,6" />
                 <DockPanel>
@@ -89,13 +101,21 @@
                 <Button DockPanel.Dock="Right"
                         Content="Run"
                         Command="{Binding ExecuteActionCommand}"
+                        VerticalAlignment="Center"
                         Padding="12,4"
                         Margin="10,0,0,0" />
-                <TextBlock Text="{Binding Name}"
-                           FontWeight="Medium"
-                           TextTrimming="CharacterEllipsis"
-                           ToolTip="{Binding CodeHex, StringFormat='Hardware VCP Code: {0}'}"
-                           VerticalAlignment="Center" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}"
+                               FontWeight="Medium"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding CodeHex, StringFormat='Hardware VCP Code: {0}'}" />
+                    <TextBlock Text="{Binding Description}"
+                               Visibility="{Binding HasDescription, Converter={StaticResource BoolToVisibility}}"
+                               TextWrapping="Wrap"
+                               FontSize="11"
+                               Opacity="0.62"
+                               Margin="0,2,0,0" />
+                </StackPanel>
             </DockPanel>
         </DataTemplate>
 
@@ -322,46 +342,47 @@
             <TabItem x:Name="AdvancedTab" Header="Advanced">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8,10,12,8">
                     <StackPanel>
-                        <!-- Discovered Advanced / Vendor Features -->
-                        <ItemsControl ItemsSource="{Binding AdvancedFeatures}"
-                                      ItemTemplateSelector="{StaticResource FeatureSelector}" />
-
-                        <!-- Manual VCP Command -->
+                        <!-- Monitor Information (Read-Only Summary) -->
                         <Border BorderThickness="1"
                                 BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
                                 CornerRadius="6"
                                 Padding="10"
-                                Margin="0,4,0,12">
-                            <StackPanel DataContext="{Binding RawVcp}">
-                                <TextBlock Text="Manual VCP Command" FontWeight="SemiBold" Margin="0,0,0,8" />
-                                <Grid Margin="0,0,0,6">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="85" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="VCP Code" VerticalAlignment="Center" Opacity="0.8" />
-                                    <TextBox Grid.Column="1" Text="{Binding CodeInput, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0" />
-                                    <Button Grid.Column="2" Content="Read" Command="{Binding ReadCommand}" MinWidth="62" />
-                                </Grid>
-                                <Grid Margin="0,0,0,8">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="85" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="Value" VerticalAlignment="Center" Opacity="0.8" />
-                                    <TextBox Grid.Column="1" Text="{Binding ValueInput, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0" />
-                                    <Button Grid.Column="2" Content="Write" Command="{Binding WriteCommand}" MinWidth="62" />
-                                </Grid>
-                                <TextBlock Text="{Binding LastReadSummary}"
-                                           TextWrapping="Wrap"
-                                           FontSize="11"
-                                           Opacity="0.8" />
+                                Margin="0,0,0,12"
+                                DataContext="{Binding RawVcp}">
+                            <StackPanel>
+                                <TextBlock Text="Monitor Information" FontWeight="SemiBold" Margin="0,0,0,8" />
+
+                                <DockPanel Margin="0,0,0,4">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding ModelSummary}" FontWeight="Medium" />
+                                    <TextBlock Text="Model" Opacity="0.7" />
+                                </DockPanel>
+
+                                <DockPanel Margin="0,0,0,4"
+                                           Visibility="{Binding HasPanelType, Converter={StaticResource BoolToVisibility}}">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding PanelTypeSummary}" FontWeight="Medium" />
+                                    <TextBlock Text="Panel Type" Opacity="0.7" />
+                                </DockPanel>
+
+                                <DockPanel Margin="0,0,0,4"
+                                           Visibility="{Binding HasUsageTime, Converter={StaticResource BoolToVisibility}}">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding UsageTimeSummary}" FontWeight="Medium" />
+                                    <TextBlock Text="Total Power-On Time" Opacity="0.7" />
+                                </DockPanel>
+
+                                <DockPanel Margin="0,0,0,4"
+                                           Visibility="{Binding HasFirmware, Converter={StaticResource BoolToVisibility}}">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding FirmwareSummary}" FontWeight="Medium" />
+                                    <TextBlock Text="Firmware Version" Opacity="0.7" />
+                                </DockPanel>
+
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding DdcStatusSummary}" FontWeight="Medium" />
+                                    <TextBlock Text="Connection" Opacity="0.7" />
+                                </DockPanel>
                             </StackPanel>
                         </Border>
 
-                        <!-- Monitor NVRAM Save -->
+                        <!-- Save Settings to Monitor -->
                         <Border BorderThickness="1"
                                 BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
                                 CornerRadius="6"
@@ -375,31 +396,86 @@
                                         Padding="10,5"
                                         Margin="10,0,0,0" />
                                 <StackPanel>
-                                    <TextBlock Text="Monitor Memory" FontWeight="SemiBold" />
-                                    <TextBlock Text="Persist volatile DDC/CI changes to monitor NVRAM."
+                                    <TextBlock Text="Save Settings Permanently" FontWeight="SemiBold" />
+                                    <TextBlock Text="Most monitors save changes automatically. Use this if your monitor resets after powering off."
                                                TextWrapping="Wrap"
                                                FontSize="11"
-                                               Opacity="0.72"
+                                               Opacity="0.68"
                                                Margin="0,2,0,0" />
                                 </StackPanel>
                             </DockPanel>
                         </Border>
 
-                        <!-- Diagnostics -->
-                        <Expander Header="Diagnostics" IsExpanded="False" DataContext="{Binding RawVcp}">
+                        <!-- Manufacturer-Specific Controls (Collapsed by Default) -->
+                        <Expander Header="{Binding AdvancedFeaturesHeader}"
+                                  Visibility="{Binding HasAdvancedFeatures, Converter={StaticResource BoolToVisibility}}"
+                                  IsExpanded="False"
+                                  Margin="0,0,0,10">
                             <StackPanel Margin="0,8,0,0">
-                                <TextBlock Text="{Binding ModelSummary, StringFormat='Model: {0}'}" FontSize="11" Margin="0,0,0,2" />
-                                <TextBlock Text="{Binding MccsVersionSummary, StringFormat='MCCS Version: {0}'}" FontSize="11" Margin="0,0,0,2" />
-                                <TextBlock Text="{Binding DdcStatusSummary, StringFormat='DDC/CI Status: {0}'}" FontSize="11" Margin="0,0,0,6" />
+                                <TextBlock Text="Extra hardware controls reported by your monitor without standard names. Numbers match your monitor's built-in menu."
+                                           TextWrapping="Wrap"
+                                           FontSize="11"
+                                           Opacity="0.68"
+                                           Margin="0,0,0,10" />
+                                <ItemsControl ItemsSource="{Binding AdvancedFeatures}"
+                                              ItemTemplateSelector="{StaticResource FeatureSelector}" />
+                            </StackPanel>
+                        </Expander>
+
+                        <!-- Developer Tools (Collapsed by Default) -->
+                        <Expander Header="Developer Tools (Raw DDC/CI)"
+                                  IsExpanded="False"
+                                  DataContext="{Binding RawVcp}">
+                            <StackPanel Margin="0,8,0,0">
+                                <TextBlock Text="Send raw hex VCP commands directly to the monitor (e.g. 0x10 = Brightness)."
+                                           TextWrapping="Wrap"
+                                           FontSize="11"
+                                           Opacity="0.68"
+                                           Margin="0,0,0,8" />
+
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="72" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="VCP Code" VerticalAlignment="Center" Opacity="0.8" />
+                                    <TextBox Grid.Column="1" Text="{Binding CodeInput, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0" />
+                                    <Button Grid.Column="2" Content="Read" Command="{Binding ReadCommand}" MinWidth="60" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="72" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Value" VerticalAlignment="Center" Opacity="0.8" />
+                                    <TextBox Grid.Column="1" Text="{Binding ValueInput, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0" />
+                                    <Button Grid.Column="2" Content="Write" Command="{Binding WriteCommand}" MinWidth="60" />
+                                </Grid>
+
+                                <TextBlock Text="{Binding LastReadSummary}"
+                                           TextWrapping="Wrap"
+                                           FontSize="11"
+                                           Opacity="0.78"
+                                           Margin="0,0,0,10" />
+
+                                <TextBlock Text="{Binding MccsVersionSummary, StringFormat='MCCS Version: {0}'}"
+                                           FontSize="11"
+                                           Opacity="0.72"
+                                           Margin="0,0,0,4" />
+
                                 <TextBox Text="{Binding RawCapabilities, Mode=OneWay}"
                                          IsReadOnly="True"
                                          TextWrapping="Wrap"
-                                         Height="74"
+                                         Height="68"
                                          VerticalScrollBarVisibility="Auto"
                                          FontFamily="Consolas"
                                          FontSize="11"
                                          Margin="0,0,0,6" />
-                                <Button Content="Copy Capabilities"
+
+                                <Button Content="Copy Raw Capabilities"
                                         HorizontalAlignment="Right"
                                         Click="CopyCapabilities_Click"
                                         Padding="10,4" />

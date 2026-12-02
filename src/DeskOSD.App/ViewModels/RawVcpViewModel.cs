@@ -20,6 +20,9 @@ public sealed class RawVcpViewModel : ObservableObject
     private string _modelSummary = "Unknown";
     private string _mccsVersionSummary = "Unknown";
     private string _ddcStatusSummary = "Not loaded";
+    private string _panelTypeSummary = string.Empty;
+    private string _usageTimeSummary = string.Empty;
+    private string _firmwareSummary = string.Empty;
     private bool _isBusy;
 
     public AsyncRelayCommand ReadCommand { get; }
@@ -82,6 +85,48 @@ public sealed class RawVcpViewModel : ObservableObject
         private set => SetProperty(ref _ddcStatusSummary, value);
     }
 
+    public string PanelTypeSummary
+    {
+        get => _panelTypeSummary;
+        private set
+        {
+            if (SetProperty(ref _panelTypeSummary, value))
+            {
+                OnPropertyChanged(nameof(HasPanelType));
+            }
+        }
+    }
+
+    public bool HasPanelType => !string.IsNullOrWhiteSpace(_panelTypeSummary);
+
+    public string UsageTimeSummary
+    {
+        get => _usageTimeSummary;
+        private set
+        {
+            if (SetProperty(ref _usageTimeSummary, value))
+            {
+                OnPropertyChanged(nameof(HasUsageTime));
+            }
+        }
+    }
+
+    public bool HasUsageTime => !string.IsNullOrWhiteSpace(_usageTimeSummary);
+
+    public string FirmwareSummary
+    {
+        get => _firmwareSummary;
+        private set
+        {
+            if (SetProperty(ref _firmwareSummary, value))
+            {
+                OnPropertyChanged(nameof(HasFirmware));
+            }
+        }
+    }
+
+    public bool HasFirmware => !string.IsNullOrWhiteSpace(_firmwareSummary);
+
     public bool IsBusy
     {
         get => _isBusy;
@@ -94,7 +139,7 @@ public sealed class RawVcpViewModel : ObservableObject
         }
     }
 
-    public void UpdateMonitor(MonitorInfo? monitor)
+    public void UpdateMonitor(MonitorInfo? monitor, IReadOnlyList<VcpFeatureState>? features = null)
     {
         _monitorId = monitor?.Id;
         if (monitor is null)
@@ -103,17 +148,42 @@ public sealed class RawVcpViewModel : ObservableObject
             MccsVersionSummary = "N/A";
             DdcStatusSummary = "No monitor selected";
             RawCapabilities = "No capabilities string reported.";
+            PanelTypeSummary = string.Empty;
+            UsageTimeSummary = string.Empty;
+            FirmwareSummary = string.Empty;
         }
         else
         {
             ModelSummary = !string.IsNullOrWhiteSpace(monitor.ModelName) ? monitor.ModelName : monitor.FriendlyName;
             MccsVersionSummary = !string.IsNullOrWhiteSpace(monitor.MccsVersion) ? monitor.MccsVersion : "Unavailable";
             DdcStatusSummary = monitor.SupportsDdcCi
-                ? (monitor.IsFallbackMode ? "Active (Fallback Probe Mode)" : "Active (Full Capabilities)")
+                ? (monitor.IsFallbackMode ? "Connected (Basic DDC/CI Mode)" : "Connected (DDC/CI)")
                 : "Not responding to DDC/CI";
             RawCapabilities = !string.IsNullOrWhiteSpace(monitor.CapabilitiesRaw)
                 ? monitor.CapabilitiesRaw
                 : "No capabilities string reported by monitor.";
+
+            var panel = features?.FirstOrDefault(f => f.Code == 0xB6 && f.IsReadable);
+            PanelTypeSummary = panel is not null
+                ? MccsCatalog.FormatOptionLabel(0xB6, panel.CurrentValue)
+                : string.Empty;
+
+            var usage = features?.FirstOrDefault(f => f.Code == 0xC0 && f.IsReadable);
+            UsageTimeSummary = usage is not null
+                ? $"{usage.CurrentValue:N0} hours"
+                : string.Empty;
+
+            var firmware = features?.FirstOrDefault(f => f.Code == 0xC9 && f.IsReadable);
+            if (firmware is not null && firmware.CurrentValue > 0)
+            {
+                var major = firmware.CurrentValue >> 8;
+                var minor = firmware.CurrentValue & 0xFF;
+                FirmwareSummary = major > 0 ? $"{major}.{minor}" : firmware.CurrentValue.ToString();
+            }
+            else
+            {
+                FirmwareSummary = string.Empty;
+            }
         }
 
         RaiseCommands();

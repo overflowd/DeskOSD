@@ -13,4 +13,6 @@ public sealed record VcpFeatureState(
     IReadOnlyList<VcpOption> Options,
     bool IsVendorSpecific,
     bool IsFallbackUnverified,
-    ushort DefaultWriteValue = 1);
+    ushort DefaultWriteValue = 1,
+    string? Description = null,
+    bool IsProtocolInternal = false);

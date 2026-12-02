@@ -38,19 +38,19 @@ public static class MccsCatalog
     private static readonly IReadOnlyDictionary<ushort, string> ColorPresetValues = new Dictionary<ushort, string>
     {
         [0x00] = "Default",
-        [0x01] = "sRGB",
-        [0x02] = "Display Native",
-        [0x03] = "4000K",
-        [0x04] = "5000K (Warm)",
-        [0x05] = "6500K (Normal)",
-        [0x06] = "7500K",
-        [0x07] = "8200K",
-        [0x08] = "9300K (Cool)",
-        [0x09] = "10000K",
-        [0x0A] = "11500K",
-        [0x0B] = "User 1",
-        [0x0C] = "User 2",
-        [0x0D] = "User 3"
+        [0x01] = "sRGB (Standard Color)",
+        [0x02] = "Native (Monitor Default)",
+        [0x03] = "Very Warm (4000K)",
+        [0x04] = "Warm (5000K)",
+        [0x05] = "Neutral / Daylight (6500K)",
+        [0x06] = "Slightly Cool (7500K)",
+        [0x07] = "Cool (8200K)",
+        [0x08] = "Very Cool (9300K)",
+        [0x09] = "Blue-Tinted Cool (10000K)",
+        [0x0A] = "Ultra Cool (11500K)",
+        [0x0B] = "Custom Color 1",
+        [0x0C] = "Custom Color 2",
+        [0x0D] = "Custom Color 3"
     };
 
     private static readonly IReadOnlyDictionary<ushort, string> DisplayModeValues = new Dictionary<ushort, string>
@@ -170,8 +170,8 @@ public static class MccsCatalog
 
     private static readonly IReadOnlyDictionary<ushort, string> OsdLockValues = new Dictionary<ushort, string>
     {
-        [0x01] = "OSD Locked",
-        [0x02] = "OSD Unlocked"
+        [0x01] = "Locked (Buttons Disabled)",
+        [0x02] = "Unlocked (Buttons Enabled)"
     };
 
     private static readonly IReadOnlyDictionary<ushort, string> OsdLanguageValues = new Dictionary<ushort, string>
@@ -232,19 +232,19 @@ public static class MccsCatalog
         [0x6B] = new(0x6B, "Backlight Level", VcpCategory.Display, VcpControlKind.Continuous, false, null, EmptyValues),
         [0x87] = new(0x87, "Sharpness", VcpCategory.Display, VcpControlKind.Continuous, false, null, EmptyValues),
         [0x8A] = new(0x8A, "Color Saturation", VcpCategory.Display, VcpControlKind.Continuous, false, null, EmptyValues),
-        [0xDC] = new(0xDC, "Display Mode", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, DisplayModeValues),
-        [0x86] = new(0x86, "Display Scaling", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, DisplayScalingValues),
-        [0xAA] = new(0xAA, "Screen Orientation", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, ScreenOrientationValues),
+        [0xDC] = new(0xDC, "Display Mode", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, DisplayModeValues, Description: "Picture preset optimized for different tasks."),
+        [0x86] = new(0x86, "Display Scaling", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, DisplayScalingValues, Description: "How lower resolutions fill the screen."),
+        [0xAA] = new(0xAA, "Screen Orientation", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, ScreenOrientationValues, IsUniversalEnum: true),
 
         // Color
-        [0x14] = new(0x14, "Color Preset", VcpCategory.Color, VcpControlKind.NonContinuous, false, null, ColorPresetValues),
-        [0x16] = new(0x16, "Red Video Gain", VcpCategory.Color, VcpControlKind.Continuous, false, null, EmptyValues),
-        [0x18] = new(0x18, "Green Video Gain", VcpCategory.Color, VcpControlKind.Continuous, false, null, EmptyValues),
-        [0x1A] = new(0x1A, "Blue Video Gain", VcpCategory.Color, VcpControlKind.Continuous, false, null, EmptyValues),
+        [0x14] = new(0x14, "Color Temperature", VcpCategory.Color, VcpControlKind.NonContinuous, false, null, ColorPresetValues, Description: "Warm (yellowish) to cool (bluish) white balance."),
+        [0x16] = new(0x16, "Red Gain", VcpCategory.Color, VcpControlKind.Continuous, false, null, EmptyValues),
+        [0x18] = new(0x18, "Green Gain", VcpCategory.Color, VcpControlKind.Continuous, false, null, EmptyValues),
+        [0x1A] = new(0x1A, "Blue Gain", VcpCategory.Color, VcpControlKind.Continuous, false, null, EmptyValues),
         [0x6C] = new(0x6C, "Red Black Level", VcpCategory.Color, VcpControlKind.Continuous, false, null, EmptyValues),
         [0x6E] = new(0x6E, "Green Black Level", VcpCategory.Color, VcpControlKind.Continuous, false, null, EmptyValues),
         [0x70] = new(0x70, "Blue Black Level", VcpCategory.Color, VcpControlKind.Continuous, false, null, EmptyValues),
-        [0x72] = new(0x72, "Gamma", VcpCategory.Color, VcpControlKind.NonContinuous, false, null, EmptyValues),
+        [0x72] = new(0x72, "Gamma", VcpCategory.Color, VcpControlKind.NonContinuous, false, null, EmptyValues, Description: "Mid-tone brightness curve (lower looks lighter, higher deeper)."),
         [0x59] = new(0x59, "6-Axis Saturation: Red", VcpCategory.Color, VcpControlKind.Continuous, false, null, EmptyValues),
         [0x5A] = new(0x5A, "6-Axis Saturation: Yellow", VcpCategory.Color, VcpControlKind.Continuous, false, null, EmptyValues),
         [0x5B] = new(0x5B, "6-Axis Saturation: Green", VcpCategory.Color, VcpControlKind.Continuous, false, null, EmptyValues),
@@ -266,7 +266,8 @@ public static class MccsCatalog
             VcpControlKind.NonContinuous,
             RequiresConfirmation: true,
             ConfirmationMessage: "Switching the input source may immediately blank this PC's screen. Continue?",
-            KnownValues: InputSourceValues),
+            KnownValues: InputSourceValues,
+            Description: "Active video port (HDMI, DisplayPort, USB-C)."),
         [0x62] = new(0x62, "Speaker Volume", VcpCategory.InputAudio, VcpControlKind.Continuous, false, null, EmptyValues),
         [0x8D] = new(0x8D, "Audio Mute", VcpCategory.InputAudio, VcpControlKind.NonContinuous, false, null, AudioMuteValues, IsUniversalEnum: true),
         [0xD6] = new(
@@ -277,9 +278,19 @@ public static class MccsCatalog
             RequiresConfirmation: true,
             ConfirmationMessage: "Changing power mode will turn off or put this monitor to sleep. Continue?",
             KnownValues: PowerModeValues,
-            IsUniversalEnum: true),
-        [0xCC] = new(0xCC, "OSD Language", VcpCategory.InputAudio, VcpControlKind.NonContinuous, false, null, OsdLanguageValues),
-        [0xCA] = new(0xCA, "OSD Lock", VcpCategory.InputAudio, VcpControlKind.NonContinuous, false, null, OsdLockValues),
+            IsUniversalEnum: true,
+            Description: "Turn monitor on, standby, or power off."),
+        [0xCC] = new(0xCC, "On-Screen Menu Language", VcpCategory.InputAudio, VcpControlKind.NonContinuous, false, null, OsdLanguageValues),
+        [0xCA] = new(
+            0xCA,
+            "Monitor Buttons (OSD Lock)",
+            VcpCategory.InputAudio,
+            VcpControlKind.NonContinuous,
+            false,
+            null,
+            OsdLockValues,
+            IsUniversalEnum: true,
+            Description: "Lock or unlock the physical buttons on your monitor."),
         [0x04] = new(
             0x04,
             "Restore Factory Defaults",
@@ -287,7 +298,8 @@ public static class MccsCatalog
             VcpControlKind.WriteOnly,
             RequiresConfirmation: true,
             ConfirmationMessage: "Restore all monitor hardware settings to factory defaults?",
-            KnownValues: EmptyValues),
+            KnownValues: EmptyValues,
+            Description: "Resets every monitor setting back to factory state."),
         [0x05] = new(
             0x05,
             "Restore Brightness & Contrast",
@@ -321,37 +333,43 @@ public static class MccsCatalog
             ConfirmationMessage: "Restore monitor TV defaults?",
             KnownValues: EmptyValues),
 
-        // Known informational / advanced MCCS codes
-        [0x02] = new(0x02, "New Control Value", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues),
-        [0x0B] = new(0x0B, "Color Temperature Increment", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues),
-        [0x0C] = new(0x0C, "Color Temperature Request", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues),
+        // Read-only telemetry & internal DDC/CI protocol registers (filtered out of interactive user controls)
+        [0x02] = new(0x02, "New Control Value", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues, IsProtocolInternal: true),
+        [0x0B] = new(0x0B, "Color Temperature Increment", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues, IsProtocolInternal: true),
+        [0x0C] = new(0x0C, "Color Temperature Request", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues, IsProtocolInternal: true),
         [0x1E] = new(0x1E, "Auto Setup", VcpCategory.Display, VcpControlKind.WriteOnly, false, null, EmptyValues),
         [0x20] = new(0x20, "Horizontal Position", VcpCategory.Display, VcpControlKind.Continuous, false, null, EmptyValues),
         [0x30] = new(0x30, "Vertical Position", VcpCategory.Display, VcpControlKind.Continuous, false, null, EmptyValues),
-        [0x52] = new(0x52, "Active Control (Last OSD Change)", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues),
+        [0x52] = new(0x52, "Active Control", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues, IsProtocolInternal: true),
         [0x64] = new(0x64, "Audio Treble", VcpCategory.InputAudio, VcpControlKind.Continuous, false, null, EmptyValues),
         [0x66] = new(0x66, "Audio Bass", VcpCategory.InputAudio, VcpControlKind.Continuous, false, null, EmptyValues),
         [0x68] = new(0x68, "Audio Balance", VcpCategory.InputAudio, VcpControlKind.Continuous, false, null, EmptyValues),
         [0x8F] = new(0x8F, "Audio Treble", VcpCategory.InputAudio, VcpControlKind.Continuous, false, null, EmptyValues),
         [0x91] = new(0x91, "Audio Bass", VcpCategory.InputAudio, VcpControlKind.Continuous, false, null, EmptyValues),
         [0x93] = new(0x93, "Audio Balance", VcpCategory.InputAudio, VcpControlKind.Continuous, false, null, EmptyValues),
-        [0xAC] = new(0xAC, "Horizontal Frequency", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues),
-        [0xAE] = new(0xAE, "Vertical Frequency", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues),
-        [0xB0] = new(0xB0, "Settings Store/Restore", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues),
-        [0xB2] = new(0xB2, "Sub-Pixel Layout", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, SubPixelLayoutValues),
-        [0xB4] = new(0xB4, "Source Timing Mode", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues),
-        [0xB5] = new(0xB5, "Source Color Coding", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, SourceColorCodingValues),
-        [0xB6] = new(0xB6, "Display Technology", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, DisplayTechnologyValues),
-        [0xC0] = new(0xC0, "Display Usage Time (Hours)", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues),
-        [0xC6] = new(0xC6, "Application Enable Key", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues),
-        [0xC8] = new(0xC8, "Display Controller Type", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues),
-        [0xC9] = new(0xC9, "Display Firmware Level", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues),
+        [0xAC] = new(0xAC, "Horizontal Frequency", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues, IsProtocolInternal: true),
+        [0xAE] = new(0xAE, "Vertical Frequency", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues, IsProtocolInternal: true),
+        [0xB0] = new(0xB0, "Settings Store/Restore", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues, IsProtocolInternal: true),
+        [0xB2] = new(0xB2, "Sub-Pixel Layout", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, SubPixelLayoutValues, IsProtocolInternal: true),
+        [0xB4] = new(0xB4, "Source Timing Mode", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues, IsProtocolInternal: true),
+        [0xB5] = new(0xB5, "Source Color Coding", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, SourceColorCodingValues, IsProtocolInternal: true),
+        [0xB6] = new(0xB6, "Display Technology", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, DisplayTechnologyValues, IsProtocolInternal: true),
+        [0xC0] = new(0xC0, "Display Usage Time", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues, IsProtocolInternal: true),
+        [0xC2] = new(0xC2, "Display Descriptor Length", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues, IsProtocolInternal: true),
+        [0xC4] = new(0xC4, "Enable Display Descriptor", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues, IsProtocolInternal: true),
+        [0xC6] = new(0xC6, "Application Enable Key", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues, IsProtocolInternal: true),
+        [0xC8] = new(0xC8, "Display Controller Type", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues, IsProtocolInternal: true),
+        [0xC9] = new(0xC9, "Display Firmware Level", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues, IsProtocolInternal: true),
+        [0xCD] = new(0xCD, "Status Indicators", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues, IsProtocolInternal: true),
+        [0xCE] = new(0xCE, "Auxiliary Display Size", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues, IsProtocolInternal: true),
+        [0xCF] = new(0xCF, "Auxiliary Display Data", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues, IsProtocolInternal: true),
         [0xD0] = new(0xD0, "Output Select", VcpCategory.InputAudio, VcpControlKind.NonContinuous, false, null, OutputSelectValues),
+        [0xD2] = new(0xD2, "Asset Tag", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues, IsProtocolInternal: true),
         [0xD4] = new(0xD4, "Stereo Video Mode", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, StereoVideoValues),
-        [0xDA] = new(0xDA, "Scan Mode", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, ScanModeValues),
+        [0xDA] = new(0xDA, "Scan Mode", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, ScanModeValues, IsUniversalEnum: true),
         [0xDB] = new(0xDB, "Image Mode", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, ImageModeValues),
-        [0xDE] = new(0xDE, "Scratch Pad", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues),
-        [0xDF] = new(0xDF, "VCP Version", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues)
+        [0xDE] = new(0xDE, "Scratch Pad", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues, IsProtocolInternal: true),
+        [0xDF] = new(0xDF, "VCP Version", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues, IsProtocolInternal: true)
     };
 
     public static bool IsKnownStandardCode(byte code) => Definitions.ContainsKey(code);

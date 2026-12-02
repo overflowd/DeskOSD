@@ -242,7 +242,9 @@ public sealed class DdcMonitorService : IMonitorService
                     Options: Array.Empty<VcpOption>(),
                     IsVendorSpecific: isVendor,
                     IsFallbackUnverified: false,
-                    DefaultWriteValue: def.DefaultWriteValue));
+                    DefaultWriteValue: def.DefaultWriteValue,
+                    Description: def.Description,
+                    IsProtocolInternal: def.IsProtocolInternal));
                 continue;
             }
 
@@ -303,7 +305,9 @@ public sealed class DdcMonitorService : IMonitorService
                 Options: options,
                 IsVendorSpecific: isVendor,
                 IsFallbackUnverified: false,
-                DefaultWriteValue: def.DefaultWriteValue));
+                DefaultWriteValue: def.DefaultWriteValue,
+                Description: def.Description,
+                IsProtocolInternal: def.IsProtocolInternal));
         }
 
         return features;
@@ -368,7 +372,9 @@ public sealed class DdcMonitorService : IMonitorService
                 Options: options,
                 IsVendorSpecific: false,
                 IsFallbackUnverified: isFallbackUnverified,
-                DefaultWriteValue: def.DefaultWriteValue));
+                DefaultWriteValue: def.DefaultWriteValue,
+                Description: def.Description,
+                IsProtocolInternal: def.IsProtocolInternal));
         }
 
         return features;

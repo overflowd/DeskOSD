@@ -81,6 +81,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public bool HasDisplayTab => DisplayFeatures.Count > 0;
     public bool HasColorTab => ColorFeatures.Count > 0;
     public bool HasInputAudioTab => InputAudioFeatures.Count > 0;
+    public bool HasAdvancedFeatures => AdvancedFeatures.Count > 0;
+    public string AdvancedFeaturesHeader => $"Manufacturer-Specific Controls ({AdvancedFeatures.Count})";
 
     public bool IsLoading
     {
@@ -266,8 +268,15 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             }
 
             ClearFeatures();
+            var adjustableCount = 0;
             foreach (var feature in result.Features)
             {
+                if (feature.IsProtocolInternal)
+                {
+                    continue;
+                }
+
+                adjustableCount++;
                 var vm = new VcpFeatureViewModel(
                     result.Monitor.Id,
                     feature,
@@ -293,7 +302,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             }
 
             NotifyTabVisibility();
-            RawVcp.UpdateMonitor(result.Monitor);
+            RawVcp.UpdateMonitor(result.Monitor, result.Features);
 
             if (!result.Monitor.SupportsDdcCi)
             {
@@ -304,11 +313,11 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             }
             else if (result.Monitor.IsFallbackMode)
             {
-                SetStatus($"Loaded {result.Features.Count} controls (fallback probe mode).");
+                SetStatus($"Loaded {adjustableCount} controls (basic compatibility mode).");
             }
             else
             {
-                SetStatus($"Loaded {result.Features.Count} hardware controls from {result.Monitor.FriendlyName}.");
+                SetStatus($"Loaded {adjustableCount} hardware controls from {result.Monitor.FriendlyName}.");
             }
         }
         catch (OperationCanceledException)
@@ -373,6 +382,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(HasDisplayTab));
         OnPropertyChanged(nameof(HasColorTab));
         OnPropertyChanged(nameof(HasInputAudioTab));
+        OnPropertyChanged(nameof(HasAdvancedFeatures));
+        OnPropertyChanged(nameof(AdvancedFeaturesHeader));
     }
 
     private void SetStatus(string message) => StatusMessage = message;

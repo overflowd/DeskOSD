@@ -30,6 +30,8 @@ public sealed class VcpFeatureViewModel : ObservableObject, IDisposable
     public byte Code { get; }
     public string CodeHex => $"0x{Code:X2}";
     public string Name { get; }
+    public string? Description { get; }
+    public bool HasDescription => !string.IsNullOrWhiteSpace(Description);
     public VcpCategory Category { get; }
     public VcpControlKind ControlKind { get; }
     public ushort MaxValue { get; }
@@ -57,6 +59,7 @@ public sealed class VcpFeatureViewModel : ObservableObject, IDisposable
 
         Code = state.Code;
         Name = state.Name;
+        Description = state.Description;
         Category = state.Category;
         ControlKind = state.ControlKind;
         MaxValue = state.MaxValue == 0 ? (ushort)100 : state.MaxValue;

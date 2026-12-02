@@ -9,4 +9,6 @@ public sealed record VcpFeatureDefinition(
     string? ConfirmationMessage,
     IReadOnlyDictionary<ushort, string> KnownValues,
     bool IsUniversalEnum = false,
-    ushort DefaultWriteValue = 1);
+    ushort DefaultWriteValue = 1,
+    string? Description = null,
+    bool IsProtocolInternal = false);

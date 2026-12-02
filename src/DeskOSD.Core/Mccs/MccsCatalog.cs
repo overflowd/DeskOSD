@@ -237,13 +237,31 @@ public static class MccsCatalog
         [0x02] = new(0x02, "New Control Value", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues),
         [0x0B] = new(0x0B, "Color Temperature Increment", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues),
         [0x0C] = new(0x0C, "Color Temperature Request", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues),
+        [0x1E] = new(0x1E, "Auto Setup", VcpCategory.Display, VcpControlKind.WriteOnly, false, null, EmptyValues),
+        [0x20] = new(0x20, "Horizontal Position", VcpCategory.Display, VcpControlKind.Continuous, false, null, EmptyValues),
+        [0x30] = new(0x30, "Vertical Position", VcpCategory.Display, VcpControlKind.Continuous, false, null, EmptyValues),
+        [0x64] = new(0x64, "Audio Treble", VcpCategory.InputAudio, VcpControlKind.Continuous, false, null, EmptyValues),
+        [0x66] = new(0x66, "Audio Bass", VcpCategory.InputAudio, VcpControlKind.Continuous, false, null, EmptyValues),
+        [0x68] = new(0x68, "Audio Balance", VcpCategory.InputAudio, VcpControlKind.Continuous, false, null, EmptyValues),
+        [0x8F] = new(0x8F, "Audio Treble", VcpCategory.InputAudio, VcpControlKind.Continuous, false, null, EmptyValues),
+        [0x91] = new(0x91, "Audio Bass", VcpCategory.InputAudio, VcpControlKind.Continuous, false, null, EmptyValues),
+        [0x93] = new(0x93, "Audio Balance", VcpCategory.InputAudio, VcpControlKind.Continuous, false, null, EmptyValues),
+        [0xAC] = new(0xAC, "Horizontal Frequency", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues),
+        [0xAE] = new(0xAE, "Vertical Frequency", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues),
         [0xB0] = new(0xB0, "Settings Store/Restore", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues),
-        [0xB2] = new(0xB2, "Flat Panel Sub-Pixel Layout", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues),
+        [0xB2] = new(0xB2, "Sub-Pixel Layout", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues),
+        [0xB4] = new(0xB4, "Source Timing Mode", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues),
+        [0xB5] = new(0xB5, "Source Color Coding", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues),
         [0xB6] = new(0xB6, "Display Technology", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, DisplayTechnologyValues),
         [0xC0] = new(0xC0, "Display Usage Time (Hours)", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues),
         [0xC6] = new(0xC6, "Application Enable Key", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues),
         [0xC8] = new(0xC8, "Display Controller Type", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues),
         [0xC9] = new(0xC9, "Display Firmware Level", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues),
+        [0xD0] = new(0xD0, "Output Select", VcpCategory.InputAudio, VcpControlKind.NonContinuous, false, null, EmptyValues),
+        [0xD4] = new(0xD4, "Stereo Video Mode", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, EmptyValues),
+        [0xDA] = new(0xDA, "Scan Mode", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, EmptyValues),
+        [0xDB] = new(0xDB, "Image Mode", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, EmptyValues),
+        [0xDE] = new(0xDE, "Scratch Pad", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues),
         [0xDF] = new(0xDF, "VCP Version", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues)
     };
 
@@ -258,7 +276,7 @@ public static class MccsCatalog
 
         return new VcpFeatureDefinition(
             Code: code,
-            Name: $"Vendor Feature (0x{code:X2})",
+            Name: $"Custom Setting #{code}",
             Category: VcpCategory.Advanced,
             ControlKind: VcpControlKind.Continuous,
             RequiresConfirmation: false,
@@ -271,10 +289,10 @@ public static class MccsCatalog
         if (Definitions.TryGetValue(code, out var def)
             && def.KnownValues.TryGetValue(value, out var knownLabel))
         {
-            return $"{knownLabel} (0x{value:X2})";
+            return knownLabel;
         }
 
-        return $"Option 0x{value:X2}";
+        return $"Mode {value}";
     }
 
     public static bool RequiresConfirmationForValue(byte code, ushort targetValue)

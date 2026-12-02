@@ -68,7 +68,7 @@ public sealed class VcpFeatureViewModel : ObservableObject, IDisposable
             ? Math.Min(state.CurrentValue, MaxValue)
             : state.CurrentValue;
         _lastConfirmedValue = _currentValue;
-        _numericInputText = state.IsReadable ? $"0x{state.CurrentValue:X2}" : "0";
+        _numericInputText = state.IsReadable ? state.CurrentValue.ToString() : "0";
         _selectedOption = Options.FirstOrDefault(o => o.Value == state.CurrentValue) ?? Options.FirstOrDefault();
 
         ApplyNumericCommand = new AsyncRelayCommand(ApplyNumericAsync);
@@ -97,7 +97,7 @@ public sealed class VcpFeatureViewModel : ObservableObject, IDisposable
 
     public string CurrentValueLabel =>
         ControlKind == VcpControlKind.FallbackNumeric
-            ? $"{MccsCatalog.FormatOptionLabel(Code, _currentValue)} (Current: {_currentValue})"
+            ? $"Current: {MccsCatalog.FormatOptionLabel(Code, _currentValue)}"
             : _currentValue.ToString();
 
     public VcpOption? SelectedOption
@@ -205,7 +205,7 @@ public sealed class VcpFeatureViewModel : ObservableObject, IDisposable
             else
             {
                 RevertContinuousValue();
-                _reportStatus($"Failed to set {Name} ({CodeHex}). Reverted to {_lastConfirmedValue}.");
+                _reportStatus($"Failed to set {Name}. Reverted to {_lastConfirmedValue}.");
             }
         }
         catch (OperationCanceledException)
@@ -315,11 +315,11 @@ public sealed class VcpFeatureViewModel : ObservableObject, IDisposable
                     _suppressWrite = false;
                 }
 
-                _reportStatus($"Applied {Name} = {targetValue} (0x{targetValue:X2}).");
+                _reportStatus($"Applied {Name} = {targetValue}.");
             }
             else
             {
-                _reportStatus($"Monitor rejected {Name} = 0x{targetValue:X2}.");
+                _reportStatus($"Monitor rejected {Name} = {targetValue}.");
             }
         }
         catch (Exception ex)
@@ -356,7 +356,7 @@ public sealed class VcpFeatureViewModel : ObservableObject, IDisposable
             var ok = await _monitorService.SetVcpAsync(_monitorId, Code, _defaultWriteValue, coalesce: false);
             _reportStatus(ok
                 ? $"Executed {Name}."
-                : $"Monitor rejected {Name} ({CodeHex}).");
+                : $"Monitor rejected {Name}.");
         }
         catch (Exception ex)
         {

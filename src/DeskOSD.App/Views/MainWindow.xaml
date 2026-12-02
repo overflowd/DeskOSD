@@ -8,12 +8,13 @@
         Height="145"
         MinWidth="340"
         MinHeight="135"
+        Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
         FontFamily="Segoe UI"
         FontSize="13"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
-        TextOptions.TextFormattingMode="Ideal"
-        TextOptions.TextRenderingMode="Auto"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
         RenderOptions.ClearTypeHint="Enabled"
         WindowStartupLocation="CenterScreen">
 
@@ -152,7 +153,9 @@
                                        WriteOnlyTemplate="{StaticResource WriteOnlyTemplate}" />
     </Window.Resources>
 
-    <Grid Margin="12">
+    <Grid Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+          RenderOptions.ClearTypeHint="Enabled"
+          Margin="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />

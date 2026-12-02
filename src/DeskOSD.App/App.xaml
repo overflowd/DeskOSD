@@ -8,11 +8,12 @@
             <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
             <Style TargetType="TextBlock">
                 <Setter Property="RenderOptions.ClearTypeHint" Value="Enabled" />
-                <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
-                <Setter Property="TextOptions.TextRenderingMode" Value="Auto" />
+                <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+                <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
             </Style>
             <Style TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
                 <Setter Property="RenderOptions.ClearTypeHint" Value="Enabled" />
+                <Setter Property="Background" Value="{DynamicResource SolidBackgroundFillColorBaseBrush}" />
             </Style>
         </ResourceDictionary>
     </Application.Resources>

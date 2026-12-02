@@ -1,8 +1,11 @@
 using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
 using DeskOSD.App.Services;
 using DeskOSD.App.ViewModels;
 
@@ -10,6 +13,9 @@ namespace DeskOSD.App.Views;
 
 public partial class MainWindow : Window
 {
+    private const int DWMWA_SYSTEMBACKDROP_TYPE = 38;
+    private const int DWMSBT_NONE = 1;
+
     private const double CompactLoadingHeight = 145;
     private const double CompactMinHeight = 135;
     private const double ExpandedMinHeight = 420;
@@ -19,6 +25,21 @@ public partial class MainWindow : Window
     private double _expandedHeight = DefaultExpandedHeight;
     private bool _isCompact = true;
     private bool _isExplicitExit;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MARGINS
+    {
+        public int Left;
+        public int Right;
+        public int Top;
+        public int Bottom;
+    }
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref MARGINS pMarInset);
 
     public MainWindow(MainViewModel viewModel)
     {
@@ -33,6 +54,39 @@ public partial class MainWindow : Window
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
     }
 
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        EnableOpaqueClearTypeSurface();
+    }
+
+    private void EnableOpaqueClearTypeSurface()
+    {
+        // .NET 9 WPF Fluent ThemeMode enables a transparent Mica DWM backdrop which forces
+        // WPF to disable RGB ClearType subpixel rendering. Switching the client area back to
+        // an opaque surface restores full native Windows RGB ClearType while preserving the
+        // Fluent dark/light titlebar and control styles.
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero)
+        {
+            return;
+        }
+
+        var backdrop = DWMSBT_NONE;
+        _ = DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ref backdrop, sizeof(int));
+
+        var margins = new MARGINS();
+        _ = DwmExtendFrameIntoClientArea(hwnd, ref margins);
+
+        if (HwndSource.FromHwnd(hwnd)?.CompositionTarget is { } target)
+        {
+            var bgColor = Background is SolidColorBrush brush
+                ? System.Windows.Media.Color.FromRgb(brush.Color.R, brush.Color.G, brush.Color.B)
+                : System.Windows.Media.Color.FromRgb(0x20, 0x20, 0x20);
+            target.BackgroundColor = bgColor;
+        }
+    }
+
     public void ForceExit()
     {
         _isExplicitExit = true;
@@ -41,6 +95,7 @@ public partial class MainWindow : Window
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
+        EnableOpaqueClearTypeSurface();
         await _viewModel.InitializeAsync();
         SyncWindowSizeForContent();
         EnsureVisibleTabSelected();

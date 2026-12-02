@@ -10,8 +10,13 @@
     <AssemblyName>DeskOSD</AssemblyName>
     <RootNamespace>DeskOSD.App</RootNamespace>
     <LangVersion>latest</LangVersion>
+    <ApplicationIcon>Assets\deskosd.ico</ApplicationIcon>
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\deskosd.ico" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\DeskOSD.Core\DeskOSD.Core.csproj" />

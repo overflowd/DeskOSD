@@ -1,33 +1,59 @@
-# DeskOSD
+<p align="center">
+  <img src="assets/deskosd-icon.png" width="128" height="128" alt="DeskOSD Icon" />
+</p>
 
-**DeskOSD** is a lightweight, native Windows desktop utility for controlling your connected monitors' hardware settings directly over **DDC/CI** — without reaching for physical OSD buttons.
+<h1 align="center">DeskOSD</h1>
+
+<p align="center">
+  <strong>Control every hardware setting on your monitor from a tiny Windows UI — no bezel buttons required.</strong>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-222222?style=flat-square&logo=windows" alt="Windows 10 / 11" />
+  <img src="https://img.shields.io/badge/.NET-9.0%20WPF-444444?style=flat-square&logo=dotnet" alt=".NET 9 WPF" />
+  <img src="https://img.shields.io/badge/Protocol-DDC%2FCI%20(MCCS)-666666?style=flat-square" alt="DDC/CI MCCS" />
+</p>
+
+---
+
+## Overview
+
+Adjusting desktop monitor hardware settings usually means reaching behind the bezel and clicking through slow on-screen display (OSD) menus. **DeskOSD** talks directly to your monitor hardware over **DDC/CI** (`dxva2.dll`) from a compact, native Windows 11 Fluent desktop window.
+
+It queries each display's MCCS capabilities string at launch, builds clean controls for every standard feature your monitor supports, and exposes manufacturer-specific and raw VCP codes under an **Advanced** tab.
 
 ## Features
 
-- **Full Hardware Control over DDC/CI:** Automatically queries each monitor's MCCS capabilities string and exposes all supported settings across clean categories (`Display`, `Color`, `Input & Audio`, and `Advanced`).
-- **Vendor & Undocumented VCP Support:** Surfaces manufacturer-specific VCP codes reported by your monitor, plus a **Manual VCP Command** panel to read/write any hex VCP code directly.
-- **Resilient Fallback Mode:** If a monitor does not return a capabilities string, DeskOSD safely probes standard VCP codes without fabricating unverified input ports or modes.
-- **Multi-Monitor Support:** Detects all connected displays with friendly EDID names (automatically disambiguating identical monitor models) and refreshes on display topology changes.
-- **Hybrid Window & Optional System Tray:** Opens as a compact standalone window (`380 × 540`) with an optional **Keep in System Tray** toggle (**off by default**). When off, closing exits completely with no tray icon.
-- **Native Windows 11 Fluent Theme:** Automatically follows your Windows Light/Dark theme with a low memory footprint.
-- **Hardware Safety Guards:**
-  - Serialized per-monitor DDC/CI command queues with slider debouncing/coalescing to avoid freezing monitor OSD firmware.
-  - Confirmation prompts before disruptive actions (`Input Source` switch, non-On `Power Mode`, and `Restore Defaults`).
-  - Explicit **Save to Monitor** button (`SaveCurrentSettings`) in `Advanced` — never auto-called, avoiding unnecessary monitor EEPROM wear.
+- **Dynamic Hardware Discovery** — Automatically parses each monitor's DDC/CI capabilities string and organizes supported controls into **Display**, **Color**, **Input & Audio**, and **Advanced** tabs.
+- **Full VCP & Vendor Access** — Exposes manufacturer-specific VCP codes alongside a **Manual VCP Command** panel for reading or writing any hex VCP code directly.
+- **Resilient Fallback Mode** — If a monitor fails to return a capabilities string, DeskOSD safely probes common standard VCP codes without fabricating unverified input ports or modes.
+- **Multi-Monitor Ready** — Resolves friendly EDID display names via Windows `QueryDisplayConfig`, disambiguates identical dual monitors (`#1`, `#2`), and refreshes automatically on display hotplug.
+- **Hybrid Window & Optional System Tray** — Runs as a compact standalone window (`380 × 540`) with a toggleable **Keep in System Tray** option (**off by default**). When off, closing exits completely and leaves no tray icon behind.
+- **Native Windows 11 Fluent Look** — Follows your Windows Light/Dark theme automatically with low memory usage and single-instance window activation.
+- **Built-in Hardware Safeguards**
+  - Serialized per-monitor async I²C command queues with slider debouncing and coalescing to avoid locking up monitor firmware.
+  - Confirmation prompts before disruptive commands (**Input Source** switch, non-On **Power Mode**, and **Restore Defaults**).
+  - Explicit **Save to Monitor** (`SaveCurrentSettings`) button in **Advanced** — never called automatically, preventing unnecessary monitor EEPROM wear.
 
 ## Requirements
 
 - Windows 10 or Windows 11 (x64)
-- [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0) (for building from source)
-- External monitor with **DDC/CI enabled** in its on-screen menu (note: built-in laptop panels typically do not expose DDC/CI)
+- [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0) (to build from source)
+- External monitor with **DDC/CI enabled** in its on-screen menu
 
-## Build & Run
+> **Note:** Built-in laptop panels (eDP) typically do not expose DDC/CI, and some proprietary vendor OSD features (such as manufacturer USB-only gaming tools) are not exposed over DDC/CI by monitor firmware.
+
+## Getting Started
 
 ```powershell
-# Build solution
+# Clone the repository
+git clone https://github.com/overflowd/DeskOSD.git
+cd DeskOSD
+
+# Build in Release mode
 dotnet build DeskOSD.sln -c Release
 
-# Run unit tests
+# Run the headless unit test suite
 dotnet test DeskOSD.sln -c Release
 
 # Launch DeskOSD
@@ -42,11 +68,20 @@ dotnet publish src/DeskOSD.App/DeskOSD.App.csproj -c Release -r win-x64 --self-c
 
 ## Architecture
 
-- `src/DeskOSD.Core` — Win32 `dxva2.dll` / `user32.dll` P/Invoke backend, fault-tolerant MCCS capabilities parser, MCCS 2.2a catalog, per-monitor serialized async command queue, fallback probing, and JSON settings persistence (`%LocalAppData%\DeskOSD\settings.json`).
-- `src/DeskOSD.App` — `.NET 9` WPF Fluent UI, MVVM ViewModels, optional WinForms system tray integration, and single-instance activation.
-- `tests/DeskOSD.Core.Tests` — Headless xUnit test suite covering parsing, catalog mapping, queue serialization/coalescing/retries, DDC service orchestration, fallback rules, settings persistence, and ViewModels.
+```text
+DeskOSD.sln
+├── assets/
+│   └── deskosd-icon.png         # App icon asset
+├── src/
+│   ├── DeskOSD.Core/            # Win32 dxva2/user32 P/Invoke, MCCS parser & catalog, serialized I2C queue, JSON settings
+│   └── DeskOSD.App/             # .NET 9 WPF Fluent UI, MVVM ViewModels, optional tray & single-instance services
+└── tests/
+    └── DeskOSD.Core.Tests/      # Headless xUnit test suite (parser, catalog, queue, DDC service, settings, ViewModels)
+```
+
+Settings are stored locally at `%LocalAppData%\DeskOSD\settings.json`.
 
 ## Roadmap
 
-- Saved profiles / presets (e.g., Night, Gaming, Work)
+- Saved hardware profiles / presets (e.g., Night, Work, Gaming)
 - Global keyboard shortcuts

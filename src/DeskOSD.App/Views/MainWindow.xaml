@@ -13,7 +13,8 @@
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
         TextOptions.TextFormattingMode="Ideal"
-        TextOptions.TextRenderingMode="Grayscale"
+        TextOptions.TextRenderingMode="Auto"
+        RenderOptions.ClearTypeHint="Enabled"
         WindowStartupLocation="CenterScreen">
 
     <Window.Resources>
@@ -24,8 +25,8 @@
             <StackPanel Margin="0,0,0,14">
                 <TextBlock Text="{Binding DependencyHint}"
                            Visibility="{Binding HasDependencyHint, Converter={StaticResource BoolToVisibility}}"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                            FontSize="11.5"
-                           Opacity="0.65"
                            Margin="0,0,0,8" />
                 <StackPanel IsEnabled="{Binding IsControlEnabled}">
                     <StackPanel.Style>
@@ -76,9 +77,9 @@
                                ToolTip="{Binding CodeHex, StringFormat='Hardware VCP Code: {0}'}" />
                     <TextBlock Text="{Binding Description}"
                                Visibility="{Binding HasDescription, Converter={StaticResource BoolToVisibility}}"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                TextWrapping="Wrap"
                                FontSize="11.5"
-                               Opacity="0.65"
                                Margin="0,2,0,0" />
                 </StackPanel>
                 <ComboBox Grid.Column="1"
@@ -101,11 +102,14 @@
                            Margin="0,0,0,2" />
                 <TextBlock Text="{Binding Description}"
                            Visibility="{Binding HasDescription, Converter={StaticResource BoolToVisibility}}"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                            TextWrapping="Wrap"
                            FontSize="11.5"
-                           Opacity="0.65"
                            Margin="0,0,0,4" />
-                <TextBlock Text="{Binding CurrentValueLabel}" Opacity="0.72" FontSize="11.5" Margin="0,0,0,6" />
+                <TextBlock Text="{Binding CurrentValueLabel}"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                           FontSize="11.5"
+                           Margin="0,0,0,6" />
                 <DockPanel>
                     <Button DockPanel.Dock="Right"
                             Content="Apply"
@@ -133,9 +137,9 @@
                                ToolTip="{Binding CodeHex, StringFormat='Hardware VCP Code: {0}'}" />
                     <TextBlock Text="{Binding Description}"
                                Visibility="{Binding HasDescription, Converter={StaticResource BoolToVisibility}}"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                TextWrapping="Wrap"
                                FontSize="11.5"
-                               Opacity="0.65"
                                Margin="0,2,0,0" />
                 </StackPanel>
             </DockPanel>
@@ -215,9 +219,9 @@
                 <CheckBox Content="Keep in System Tray"
                           IsChecked="{Binding KeepInSystemTray, Mode=TwoWay}" />
                 <TextBlock Text="When enabled, closing hides DeskOSD to the system tray. When disabled, closing exits completely."
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                            TextWrapping="Wrap"
-                           Opacity="0.7"
-                           FontSize="11"
+                           FontSize="11.5"
                            Margin="24,4,0,0" />
             </StackPanel>
         </Border>
@@ -302,11 +306,10 @@
                                     <Grid>
                                         <ContentPresenter x:Name="ContentSite"
                                                           ContentSource="Header"
-                                                          TextElement.Foreground="{TemplateBinding Foreground}"
+                                                          TextElement.Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                                           HorizontalAlignment="Center"
                                                           VerticalAlignment="Center"
-                                                          RecognizesAccessKey="True"
-                                                          Opacity="0.68" />
+                                                          RecognizesAccessKey="True" />
                                         <Border x:Name="ActiveIndicator"
                                                 Height="2"
                                                 CornerRadius="1"
@@ -319,11 +322,11 @@
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
                                         <Setter TargetName="TabBorder" Property="Background" Value="#18888888" />
-                                        <Setter TargetName="ContentSite" Property="Opacity" Value="0.92" />
+                                        <Setter TargetName="ContentSite" Property="TextElement.Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
                                     </Trigger>
                                     <Trigger Property="IsSelected" Value="True">
                                         <Setter TargetName="TabBorder" Property="Background" Value="#14888888" />
-                                        <Setter TargetName="ContentSite" Property="Opacity" Value="1.0" />
+                                        <Setter TargetName="ContentSite" Property="TextElement.Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
                                         <Setter TargetName="ContentSite" Property="TextElement.FontWeight" Value="SemiBold" />
                                         <Setter TargetName="ActiveIndicator" Property="Visibility" Value="Visible" />
                                     </Trigger>
@@ -375,30 +378,30 @@
 
                                 <DockPanel Margin="0,0,0,4">
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding ModelSummary}" />
-                                    <TextBlock Text="Model" Opacity="0.7" />
+                                    <TextBlock Text="Model" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                 </DockPanel>
 
                                 <DockPanel Margin="0,0,0,4"
                                            Visibility="{Binding HasPanelType, Converter={StaticResource BoolToVisibility}}">
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding PanelTypeSummary}" />
-                                    <TextBlock Text="Panel Type" Opacity="0.7" />
+                                    <TextBlock Text="Panel Type" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                 </DockPanel>
 
                                 <DockPanel Margin="0,0,0,4"
                                            Visibility="{Binding HasUsageTime, Converter={StaticResource BoolToVisibility}}">
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding UsageTimeSummary}" />
-                                    <TextBlock Text="Total Power-On Time" Opacity="0.7" />
+                                    <TextBlock Text="Total Power-On Time" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                 </DockPanel>
 
                                 <DockPanel Margin="0,0,0,4"
                                            Visibility="{Binding HasFirmware, Converter={StaticResource BoolToVisibility}}">
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding FirmwareSummary}" />
-                                    <TextBlock Text="Firmware Version" Opacity="0.7" />
+                                    <TextBlock Text="Firmware Version" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                 </DockPanel>
 
                                 <DockPanel>
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding DdcStatusSummary}" />
-                                    <TextBlock Text="Connection" Opacity="0.7" />
+                                    <TextBlock Text="Connection" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                 </DockPanel>
                             </StackPanel>
                         </Border>
@@ -419,9 +422,9 @@
                                 <StackPanel>
                                     <TextBlock Text="Save Settings Permanently" FontWeight="SemiBold" />
                                     <TextBlock Text="Most monitors save changes automatically. Use this if your monitor resets after powering off."
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                                TextWrapping="Wrap"
                                                FontSize="11.5"
-                                               Opacity="0.68"
                                                Margin="0,2,0,0" />
                                 </StackPanel>
                             </DockPanel>
@@ -494,8 +497,8 @@
         <!-- Compact Status Strip -->
         <TextBlock Grid.Row="5"
                    Text="{Binding StatusMessage}"
-                   FontSize="11"
-                   Opacity="0.72"
+                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                   FontSize="11.5"
                    TextTrimming="CharacterEllipsis"
                    Margin="2,8,2,0" />
     </Grid>

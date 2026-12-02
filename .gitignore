@@ -6,3 +6,5 @@ obj/
 TestResults/
 .superpowers/
 publish/
+docs/
+tests/

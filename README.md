@@ -53,9 +53,6 @@ cd DeskOSD
 # Build in Release mode
 dotnet build DeskOSD.sln -c Release
 
-# Run the headless unit test suite
-dotnet test DeskOSD.sln -c Release
-
 # Launch DeskOSD
 dotnet run --project src/DeskOSD.App/DeskOSD.App.csproj -c Release
 ```
@@ -72,11 +69,9 @@ dotnet publish src/DeskOSD.App/DeskOSD.App.csproj -c Release -r win-x64 --self-c
 DeskOSD.sln
 ├── assets/
 │   └── deskosd-icon.png         # App icon asset
-├── src/
-│   ├── DeskOSD.Core/            # Win32 dxva2/user32 P/Invoke, MCCS parser & catalog, serialized I2C queue, JSON settings
-│   └── DeskOSD.App/             # .NET 9 WPF Fluent UI, MVVM ViewModels, optional tray & single-instance services
-└── tests/
-    └── DeskOSD.Core.Tests/      # Headless xUnit test suite (parser, catalog, queue, DDC service, settings, ViewModels)
+└── src/
+    ├── DeskOSD.Core/            # Win32 dxva2/user32 P/Invoke, MCCS parser & catalog, serialized I2C queue, JSON settings
+    └── DeskOSD.App/             # .NET 9 WPF Fluent UI, MVVM ViewModels, optional tray & single-instance services
 ```
 
 Settings are stored locally at `%LocalAppData%\DeskOSD\settings.json`.

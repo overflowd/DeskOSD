@@ -288,6 +288,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                         break;
                     case VcpCategory.Color:
                         ColorFeatures.Add(vm);
+                        if (feature.Code == 0x14)
+                        {
+                            vm.ValueConfirmed += OnColorTemperatureConfirmed;
+                        }
                         adjustableCount++;
                         break;
                     case VcpCategory.InputAudio:
@@ -300,6 +304,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 }
             }
 
+            UpdateColorGainDependencies();
             NotifyTabVisibility();
             RawVcp.UpdateMonitor(result.Monitor, result.Features);
 
@@ -357,14 +362,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void ClearFeatures()
-    {
-        DisposeCollection(DisplayFeatures);
-        DisposeCollection(ColorFeatures);
-        DisposeCollection(InputAudioFeatures);
-        NotifyTabVisibility();
-    }
-
     private static void DisposeCollection(ObservableCollection<VcpFeatureViewModel> items)
     {
         foreach (var item in items)
@@ -373,6 +370,93 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
 
         items.Clear();
+    }
+
+    private void ClearFeatures()
+    {
+        foreach (var colorFeature in ColorFeatures)
+        {
+            if (colorFeature.Code == 0x14)
+            {
+                colorFeature.ValueConfirmed -= OnColorTemperatureConfirmed;
+            }
+        }
+
+        DisposeCollection(DisplayFeatures);
+        DisposeCollection(ColorFeatures);
+        DisposeCollection(InputAudioFeatures);
+        NotifyTabVisibility();
+    }
+
+    private void OnColorTemperatureConfirmed(object? sender, ushort newPresetValue)
+    {
+        UpdateColorGainDependencies();
+        _ = RefreshRgbGainValuesAsync();
+    }
+
+    private void UpdateColorGainDependencies()
+    {
+        var colorTemp = ColorFeatures.FirstOrDefault(f => f.Code == 0x14);
+        if (colorTemp is null)
+        {
+            return;
+        }
+
+        var hasUserPreset = colorTemp.Options.Any(o => o.Value is 0x0B or 0x0C or 0x0D);
+        if (!hasUserPreset)
+        {
+            return;
+        }
+
+        var isUserSelected = colorTemp.CurrentValue is 0x0B or 0x0C or 0x0D;
+        var userLabel = colorTemp.Options.FirstOrDefault(o => o.Value == 0x0B)?.Label
+                        ?? colorTemp.Options.FirstOrDefault(o => o.Value is 0x0C or 0x0D)?.Label
+                        ?? "User";
+        var hint = $"Select {userLabel} in Color Temperature to adjust RGB Gain.";
+        var hintAssigned = false;
+
+        foreach (var feature in ColorFeatures)
+        {
+            if (feature.Code is 0x16 or 0x18 or 0x1A or 0x6C or 0x6E or 0x70)
+            {
+                var featureHint = !isUserSelected && !hintAssigned ? hint : null;
+                if (featureHint is not null)
+                {
+                    hintAssigned = true;
+                }
+
+                feature.SetDependencyState(isUserSelected, featureHint);
+            }
+        }
+    }
+
+    private async Task RefreshRgbGainValuesAsync()
+    {
+        var monitorId = SelectedMonitor?.Id;
+        if (string.IsNullOrWhiteSpace(monitorId))
+        {
+            return;
+        }
+
+        var rgbFeatures = ColorFeatures
+            .Where(f => f.Code is 0x16 or 0x18 or 0x1A or 0x6C or 0x6E or 0x70)
+            .ToList();
+
+        foreach (var feature in rgbFeatures)
+        {
+            try
+            {
+                var read = await _monitorService.ReadRawVcpAsync(monitorId, feature.Code);
+                if (read.Success)
+                {
+                    feature.UpdateFromHardware(read.CurrentValue);
+                }
+            }
+            catch
+            {
+                // Ignore transient read errors during RGB refresh
+            }
+        }
     }
 
     private void NotifyTabVisibility()

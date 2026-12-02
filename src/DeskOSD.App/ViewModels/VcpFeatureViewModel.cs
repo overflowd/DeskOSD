@@ -20,6 +20,8 @@ public sealed class VcpFeatureViewModel : ObservableObject, IDisposable
     private VcpOption? _selectedOption;
     private string _numericInputText;
     private bool _isBusy;
+    private bool _isEnabledByDependency = true;
+    private string? _dependencyHint;
     private bool _suppressWrite;
     private bool _hasPendingSliderWrite;
     private bool _disposed;
@@ -41,6 +43,8 @@ public sealed class VcpFeatureViewModel : ObservableObject, IDisposable
 
     public AsyncRelayCommand ApplyNumericCommand { get; }
     public AsyncRelayCommand ExecuteActionCommand { get; }
+
+    public event EventHandler<ushort>? ValueConfirmed;
 
     public VcpFeatureViewModel(
         string monitorId,
@@ -133,7 +137,68 @@ public sealed class VcpFeatureViewModel : ObservableObject, IDisposable
     public bool IsBusy
     {
         get => _isBusy;
-        private set => SetProperty(ref _isBusy, value);
+        private set
+        {
+            if (SetProperty(ref _isBusy, value))
+            {
+                OnPropertyChanged(nameof(IsControlEnabled));
+            }
+        }
+    }
+
+    public bool IsEnabledByDependency
+    {
+        get => _isEnabledByDependency;
+        private set
+        {
+            if (SetProperty(ref _isEnabledByDependency, value))
+            {
+                OnPropertyChanged(nameof(IsControlEnabled));
+            }
+        }
+    }
+
+    public bool IsControlEnabled => !IsBusy && IsEnabledByDependency;
+
+    public string? DependencyHint
+    {
+        get => _dependencyHint;
+        private set
+        {
+            if (SetProperty(ref _dependencyHint, value))
+            {
+                OnPropertyChanged(nameof(HasDependencyHint));
+            }
+        }
+    }
+
+    public bool HasDependencyHint => !string.IsNullOrWhiteSpace(_dependencyHint);
+
+    public void SetDependencyState(bool isEnabled, string? hint = null)
+    {
+        IsEnabledByDependency = isEnabled;
+        DependencyHint = isEnabled ? null : hint;
+    }
+
+    public void UpdateFromHardware(ushort value)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        var clamped = ControlKind == VcpControlKind.Continuous ? Math.Min(value, MaxValue) : value;
+        _suppressWrite = true;
+        try
+        {
+            _lastConfirmedValue = clamped;
+            SetProperty(ref _currentValue, clamped, nameof(CurrentValue));
+            OnPropertyChanged(nameof(CurrentValueLabel));
+        }
+        finally
+        {
+            _suppressWrite = false;
+        }
     }
 
     public async Task FlushPendingWriteAsync()
@@ -267,6 +332,7 @@ public sealed class VcpFeatureViewModel : ObservableObject, IDisposable
                 }
 
                 _reportStatus($"Set {Name} to {target.Label}.");
+                ValueConfirmed?.Invoke(this, target.Value);
             }
             else
             {
@@ -328,6 +394,7 @@ public sealed class VcpFeatureViewModel : ObservableObject, IDisposable
                 }
 
                 _reportStatus($"Applied {Name} = {targetValue}.");
+                ValueConfirmed?.Invoke(this, targetValue);
             }
             else
             {

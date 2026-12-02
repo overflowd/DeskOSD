@@ -22,28 +22,44 @@
 
         <DataTemplate x:Key="ContinuousTemplate" DataType="{x:Type vm:VcpFeatureViewModel}">
             <StackPanel Margin="0,0,0,14">
-                <DockPanel Margin="0,0,0,4">
-                    <TextBlock DockPanel.Dock="Right"
-                               Text="{Binding CurrentValue}"
-                               FontWeight="SemiBold"
-                               VerticalAlignment="Center"
-                               Margin="8,0,0,0" />
-                    <TextBlock Text="{Binding Name}"
-                               FontWeight="Normal"
-                               TextTrimming="CharacterEllipsis"
-                               ToolTip="{Binding CodeHex, StringFormat='Hardware VCP Code: {0}'}"
-                               VerticalAlignment="Center" />
-                </DockPanel>
-                <Slider Minimum="0"
-                        Maximum="{Binding MaxValue}"
-                        Value="{Binding CurrentValue, Mode=TwoWay}"
-                        IsSnapToTickEnabled="True"
-                        TickFrequency="1"
-                        SmallChange="1"
-                        LargeChange="10"
-                        Thumb.DragCompleted="Slider_DragCompleted"
-                        PreviewMouseLeftButtonUp="Slider_InteractionCompleted"
-                        PreviewKeyUp="Slider_InteractionCompleted" />
+                <TextBlock Text="{Binding DependencyHint}"
+                           Visibility="{Binding HasDependencyHint, Converter={StaticResource BoolToVisibility}}"
+                           FontSize="11.5"
+                           Opacity="0.65"
+                           Margin="0,0,0,8" />
+                <StackPanel IsEnabled="{Binding IsControlEnabled}">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Style.Triggers>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Opacity" Value="0.48" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <DockPanel Margin="0,0,0,4">
+                        <TextBlock DockPanel.Dock="Right"
+                                   Text="{Binding CurrentValue}"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   Margin="8,0,0,0" />
+                        <TextBlock Text="{Binding Name}"
+                                   FontWeight="Normal"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTip="{Binding CodeHex, StringFormat='Hardware VCP Code: {0}'}"
+                                   VerticalAlignment="Center" />
+                    </DockPanel>
+                    <Slider Minimum="0"
+                            Maximum="{Binding MaxValue}"
+                            Value="{Binding CurrentValue, Mode=TwoWay}"
+                            IsSnapToTickEnabled="True"
+                            TickFrequency="1"
+                            SmallChange="1"
+                            LargeChange="10"
+                            Thumb.DragCompleted="Slider_DragCompleted"
+                            PreviewMouseLeftButtonUp="Slider_InteractionCompleted"
+                            PreviewKeyUp="Slider_InteractionCompleted" />
+                </StackPanel>
             </StackPanel>
         </DataTemplate>
 

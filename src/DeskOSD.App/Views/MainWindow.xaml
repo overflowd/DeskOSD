@@ -8,13 +8,12 @@
         Height="145"
         MinWidth="340"
         MinHeight="135"
-        FontFamily="Segoe UI Variable Text, Segoe UI"
+        FontFamily="Segoe UI"
         FontSize="13"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
         TextOptions.TextFormattingMode="Ideal"
-        TextOptions.TextRenderingMode="Auto"
-        RenderOptions.ClearTypeHint="Enabled"
+        TextOptions.TextRenderingMode="Grayscale"
         WindowStartupLocation="CenterScreen">
 
     <Window.Resources>
@@ -309,7 +308,7 @@
                                     <Trigger Property="IsSelected" Value="True">
                                         <Setter TargetName="TabBorder" Property="Background" Value="#14888888" />
                                         <Setter TargetName="ContentSite" Property="Opacity" Value="1.0" />
-                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                        <Setter TargetName="ContentSite" Property="TextElement.FontWeight" Value="SemiBold" />
                                         <Setter TargetName="ActiveIndicator" Property="Visibility" Value="Visible" />
                                     </Trigger>
                                 </ControlTemplate.Triggers>

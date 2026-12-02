@@ -10,6 +10,7 @@
     <AssemblyName>DeskOSD</AssemblyName>
     <RootNamespace>DeskOSD.App</RootNamespace>
     <LangVersion>latest</LangVersion>
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

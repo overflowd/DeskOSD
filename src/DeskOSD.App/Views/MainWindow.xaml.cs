@@ -1,0 +1,105 @@
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using DeskOSD.App.Services;
+using DeskOSD.App.ViewModels;
+
+namespace DeskOSD.App.Views;
+
+public partial class MainWindow : Window
+{
+    private readonly MainViewModel _viewModel;
+    private bool _isExplicitExit;
+
+    public MainWindow(MainViewModel viewModel)
+    {
+        InitializeComponent();
+        _viewModel = viewModel;
+        DataContext = _viewModel;
+
+        Icon = AppIconFactory.CreateWindowIconSource();
+
+        Loaded += OnLoaded;
+        Closing += OnClosing;
+        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+    }
+
+    public void ForceExit()
+    {
+        _isExplicitExit = true;
+        Close();
+    }
+
+    private async void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        await _viewModel.InitializeAsync();
+        EnsureVisibleTabSelected();
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(MainViewModel.HasDisplayTab)
+            or nameof(MainViewModel.HasColorTab)
+            or nameof(MainViewModel.HasInputAudioTab))
+        {
+            Dispatcher.BeginInvoke(EnsureVisibleTabSelected);
+        }
+    }
+
+    private void EnsureVisibleTabSelected()
+    {
+        if (CategoryTabs.SelectedItem is TabItem current && current.Visibility == Visibility.Visible)
+        {
+            return;
+        }
+
+        foreach (var item in CategoryTabs.Items)
+        {
+            if (item is TabItem tab && tab.Visibility == Visibility.Visible)
+            {
+                CategoryTabs.SelectedItem = tab;
+                return;
+            }
+        }
+    }
+
+    private void OnClosing(object? sender, CancelEventArgs e)
+    {
+        if (!_isExplicitExit && _viewModel.KeepInSystemTray)
+        {
+            e.Cancel = true;
+            Hide();
+            return;
+        }
+
+        _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+        System.Windows.Application.Current.Shutdown();
+    }
+
+    private async void Slider_DragCompleted(object sender, DragCompletedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: VcpFeatureViewModel feature })
+        {
+            await feature.FlushPendingWriteAsync();
+        }
+    }
+
+    private async void Slider_InteractionCompleted(object sender, InputEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: VcpFeatureViewModel feature })
+        {
+            await feature.FlushPendingWriteAsync();
+        }
+    }
+
+    private void CopyCapabilities_Click(object sender, RoutedEventArgs e)
+    {
+        var text = _viewModel.RawVcp.RawCapabilities;
+        if (!string.IsNullOrWhiteSpace(text))
+        {
+            System.Windows.Clipboard.SetText(text);
+        }
+    }
+}

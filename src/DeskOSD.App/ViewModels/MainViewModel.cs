@@ -140,18 +140,20 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         var cts = new CancellationTokenSource();
         _displayChangeCts = cts;
 
-        _ = Task.Run(async () =>
+        _ = DebouncedDisplayChangeRefreshAsync(cts.Token);
+    }
+
+    private async Task DebouncedDisplayChangeRefreshAsync(CancellationToken token)
+    {
+        try
         {
-            try
-            {
-                await Task.Delay(400, cts.Token).ConfigureAwait(false);
-                await RefreshMonitorsAsync().ConfigureAwait(false);
-            }
-            catch (OperationCanceledException)
-            {
-                // Superseded by another topology notification
-            }
-        });
+            await Task.Delay(400, token);
+            await RefreshMonitorsAsync();
+        }
+        catch (OperationCanceledException)
+        {
+            // Superseded by another topology notification
+        }
     }
 
     public async Task RefreshMonitorsAsync()

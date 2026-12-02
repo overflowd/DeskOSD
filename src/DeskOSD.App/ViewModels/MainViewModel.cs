@@ -23,6 +23,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private string _ddcWarningMessage = string.Empty;
     private bool _showDdcWarning;
     private CancellationTokenSource? _loadCts;
+    private CancellationTokenSource? _refreshCts;
     private CancellationTokenSource? _displayChangeCts;
 
     public ObservableCollection<MonitorInfo> Monitors { get; } = [];
@@ -159,13 +160,21 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public async Task RefreshMonitorsAsync()
     {
         CancelActiveLoad();
+        CancelActiveRefresh();
+        var refreshCts = new CancellationTokenSource();
+        _refreshCts = refreshCts;
+
         IsLoading = true;
         SetStatus("Scanning connected monitors...");
 
         try
         {
             var previousId = SelectedMonitor?.Id;
-            var list = await _monitorService.GetMonitorsAsync();
+            var list = await _monitorService.GetMonitorsAsync(refreshCts.Token);
+            if (refreshCts.Token.IsCancellationRequested || _refreshCts != refreshCts)
+            {
+                return;
+            }
 
             Monitors.Clear();
             foreach (var m in list)
@@ -202,15 +211,27 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 SetStatus("No monitors detected.");
             }
         }
+        catch (OperationCanceledException)
+        {
+            // Superseded by a newer refresh request
+        }
         catch (Exception ex)
         {
-            ShowDdcWarning = true;
-            DdcWarningMessage = $"Failed to enumerate monitors: {ex.Message}";
-            SetStatus("Monitor scan failed.");
+            if (_refreshCts == refreshCts)
+            {
+                ShowDdcWarning = true;
+                DdcWarningMessage = $"Failed to enumerate monitors: {ex.Message}";
+                SetStatus("Monitor scan failed.");
+            }
         }
         finally
         {
-            IsLoading = false;
+            if (_refreshCts == refreshCts)
+            {
+                _refreshCts = null;
+                refreshCts.Dispose();
+                IsLoading = false;
+            }
         }
     }
 
@@ -293,7 +314,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
         finally
         {
-            if (_loadCts == cts)
+            if (_loadCts == cts && _refreshCts is null)
             {
                 IsLoading = false;
             }
@@ -353,9 +374,20 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
+    private void CancelActiveRefresh()
+    {
+        if (_refreshCts is not null)
+        {
+            _refreshCts.Cancel();
+            _refreshCts.Dispose();
+            _refreshCts = null;
+        }
+    }
+
     public void Dispose()
     {
         CancelActiveLoad();
+        CancelActiveRefresh();
         _displayChangeCts?.Cancel();
         _displayChangeCts?.Dispose();
         _displayChangeCts = null;

@@ -279,7 +279,7 @@ public sealed class DdcMonitorService : IMonitorService
                     .Select(kv => new VcpOption(kv.Key, MccsCatalog.FormatOptionLabel(code, kv.Key)))
                     .ToList();
             }
-            else if (readResult.Success && readResult.MaxValue > 0)
+            else if (def.ControlKind == VcpControlKind.Continuous && readResult.Success && readResult.MaxValue > 0)
             {
                 controlKind = VcpControlKind.Continuous;
                 options = Array.Empty<VcpOption>();

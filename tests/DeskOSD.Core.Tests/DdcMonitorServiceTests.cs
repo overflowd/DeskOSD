@@ -172,6 +172,37 @@ public sealed class DdcMonitorServiceTests
         Assert.Equal(1, backend.SaveCalls);
     }
 
+    [Theory]
+    [InlineData("(prot(monitor)vcp(10 60(")]
+    [InlineData("(vcp(10 14 60 DF))")]
+    public async Task LoadMonitorFeaturesAsync_DiscreteCodesWithoutAdvertisedValues_StayFallbackNumericWithConfirmation(string capabilities)
+    {
+        var backend = new FakeDdcBackend();
+        var handle = new IntPtr(701);
+        backend.AddMonitor("mon-1", "Quirky Monitor", @"\\.\DISPLAY1", isPrimary: true, handle: handle, capabilities: capabilities);
+        backend.SetVcpState(handle, 0x10, current: 50, max: 100, isContinuous: true);
+        backend.SetVcpState(handle, 0x14, current: 0x05, max: 0x0D, isContinuous: true);
+        backend.SetVcpState(handle, 0x60, current: 0x11, max: 0x1B, isContinuous: true);
+        backend.SetVcpState(handle, 0xDF, current: 0x0202, max: 0xFFFF, isContinuous: true);
+
+        await using var service = new DdcMonitorService(backend, TimeSpan.Zero);
+        var monitors = await service.GetMonitorsAsync();
+
+        var loaded = await service.LoadMonitorFeaturesAsync(monitors[0].Id);
+
+        var brightness = Assert.Single(loaded.Features, f => f.Code == 0x10);
+        Assert.Equal(VcpControlKind.Continuous, brightness.ControlKind);
+
+        var input = Assert.Single(loaded.Features, f => f.Code == 0x60);
+        Assert.Equal(VcpControlKind.FallbackNumeric, input.ControlKind);
+        Assert.True(input.RequiresConfirmation);
+
+        foreach (var nonContinuous in loaded.Features.Where(f => f.Code is 0x14 or 0xDF))
+        {
+            Assert.Equal(VcpControlKind.FallbackNumeric, nonContinuous.ControlKind);
+        }
+    }
+
     private sealed class FakeDdcBackend : IDdcBackend
     {
         private readonly List<FakeMonitorEntry> _entries = [];

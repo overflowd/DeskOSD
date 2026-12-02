@@ -22,6 +22,8 @@ public sealed class VcpFeatureViewModel : ObservableObject, IDisposable
     private bool _isBusy;
     private bool _suppressWrite;
     private bool _hasPendingSliderWrite;
+    private bool _disposed;
+    private long _sliderWriteSequence;
     private CancellationTokenSource? _debounceCts;
     private Task _pendingOperation = Task.CompletedTask;
 
@@ -62,8 +64,10 @@ public sealed class VcpFeatureViewModel : ObservableObject, IDisposable
         IsFallbackUnverified = state.IsFallbackUnverified;
         Options = state.Options;
 
-        _currentValue = state.CurrentValue;
-        _lastConfirmedValue = state.CurrentValue;
+        _currentValue = ControlKind == VcpControlKind.Continuous
+            ? Math.Min(state.CurrentValue, MaxValue)
+            : state.CurrentValue;
+        _lastConfirmedValue = _currentValue;
         _numericInputText = state.IsReadable ? $"0x{state.CurrentValue:X2}" : "0";
         _selectedOption = Options.FirstOrDefault(o => o.Value == state.CurrentValue) ?? Options.FirstOrDefault();
 
@@ -135,8 +139,9 @@ public sealed class VcpFeatureViewModel : ObservableObject, IDisposable
         if (ControlKind == VcpControlKind.Continuous && _hasPendingSliderWrite)
         {
             var target = _currentValue;
+            var seq = Interlocked.Increment(ref _sliderWriteSequence);
             _hasPendingSliderWrite = false;
-            var task = WriteContinuousValueAsync(target);
+            var task = WriteContinuousValueAsync(target, seq);
             _pendingOperation = task;
             await task;
             return;
@@ -150,15 +155,16 @@ public sealed class VcpFeatureViewModel : ObservableObject, IDisposable
     private void ScheduleDebouncedSliderWrite(ushort targetValue)
     {
         _hasPendingSliderWrite = true;
+        var seq = Interlocked.Increment(ref _sliderWriteSequence);
         CancelDebounceTimer();
 
         var cts = new CancellationTokenSource();
         _debounceCts = cts;
 
-        _pendingOperation = DebouncedWriteAsync(targetValue, cts.Token);
+        _pendingOperation = DebouncedWriteAsync(targetValue, seq, cts.Token);
     }
 
-    private async Task DebouncedWriteAsync(ushort targetValue, CancellationToken token)
+    private async Task DebouncedWriteAsync(ushort targetValue, long sequence, CancellationToken token)
     {
         try
         {
@@ -172,20 +178,25 @@ public sealed class VcpFeatureViewModel : ObservableObject, IDisposable
             return;
         }
 
-        if (token.IsCancellationRequested)
+        if (token.IsCancellationRequested || _disposed || sequence != Interlocked.Read(ref _sliderWriteSequence))
         {
             return;
         }
 
         _hasPendingSliderWrite = false;
-        await WriteContinuousValueAsync(targetValue);
+        await WriteContinuousValueAsync(targetValue, sequence);
     }
 
-    private async Task WriteContinuousValueAsync(ushort targetValue)
+    private async Task WriteContinuousValueAsync(ushort targetValue, long sequence)
     {
         try
         {
             var ok = await _monitorService.SetVcpAsync(_monitorId, Code, targetValue, coalesce: true);
+            if (_disposed || sequence != Interlocked.Read(ref _sliderWriteSequence))
+            {
+                return;
+            }
+
             if (ok)
             {
                 _lastConfirmedValue = targetValue;
@@ -203,6 +214,11 @@ public sealed class VcpFeatureViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
+            if (_disposed || sequence != Interlocked.Read(ref _sliderWriteSequence))
+            {
+                return;
+            }
+
             RevertContinuousValue();
             _reportStatus($"Error setting {Name}: {ex.Message}");
         }
@@ -390,5 +406,9 @@ public sealed class VcpFeatureViewModel : ObservableObject, IDisposable
         }
     }
 
-    public void Dispose() => CancelDebounceTimer();
+    public void Dispose()
+    {
+        _disposed = true;
+        CancelDebounceTimer();
+    }
 }

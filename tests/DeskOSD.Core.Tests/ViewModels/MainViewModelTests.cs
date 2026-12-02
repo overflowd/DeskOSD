@@ -103,6 +103,43 @@ public sealed class MainViewModelTests
         Assert.Single(vm.AdvancedFeatures);
     }
 
+    [Fact]
+    public async Task RefreshMonitorsAsync_OverlappingCalls_KeepsIsLoadingTrueUntilLatestCompletes()
+    {
+        var firstGate = new TaskCompletionSource<IReadOnlyList<MonitorInfo>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var secondGate = new TaskCompletionSource<IReadOnlyList<MonitorInfo>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var call = 0;
+
+        var mon1 = new MonitorInfo("mon-1", "First Monitor", "First Monitor", @"\\.\DISPLAY1", true);
+        var mon2 = new MonitorInfo("mon-2", "Second Monitor", "Second Monitor", @"\\.\DISPLAY2", true);
+
+        var service = new FakeMonitorService
+        {
+            GetMonitorsHandler = _ => Interlocked.Increment(ref call) == 1 ? firstGate.Task : secondGate.Task
+        };
+        service.LoadResults["mon-1"] = new MonitorLoadResult(mon1, Array.Empty<VcpFeatureState>());
+        service.LoadResults["mon-2"] = new MonitorLoadResult(mon2, Array.Empty<VcpFeatureState>());
+
+        var vm = new MainViewModel(service, new FakeSettingsStore(new AppSettings()), new FakeTrayService(), new FakeDialogService(true));
+
+        var refresh1 = vm.RefreshMonitorsAsync();
+        var refresh2 = vm.RefreshMonitorsAsync();
+
+        // First refresh finishes while second is still running -> IsLoading MUST remain true
+        firstGate.SetResult([mon1]);
+        await refresh1;
+
+        Assert.True(vm.IsLoading);
+
+        // Second refresh finishes -> IsLoading becomes false and latest monitor list wins
+        secondGate.SetResult([mon2]);
+        await refresh2;
+
+        Assert.False(vm.IsLoading);
+        Assert.Single(vm.Monitors);
+        Assert.Equal("Second Monitor", vm.SelectedMonitor?.FriendlyName);
+    }
+
     private sealed class FakeSettingsStore : ISettingsStore
     {
         public AppSettings Current { get; private set; }

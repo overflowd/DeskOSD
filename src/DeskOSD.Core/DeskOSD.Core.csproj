@@ -7,4 +7,8 @@
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Data\monitor-profiles.json" />
+  </ItemGroup>
+
 </Project>

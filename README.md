@@ -25,7 +25,8 @@ It queries each display's MCCS capabilities string at launch, builds clean contr
 ## Features
 
 - **Dynamic Hardware Discovery** — Automatically parses each monitor's DDC/CI capabilities string and organizes supported controls into **Display**, **Color**, **Input & Audio**, and **Advanced** tabs.
-- **Full VCP & Vendor Access** — Exposes manufacturer-specific VCP codes alongside a **Manual VCP Command** panel for reading or writing any hex VCP code directly.
+- **Extensible Monitor Profile Database** — Ships with an embedded [monitor-profiles.json](src/DeskOSD.Core/Data/monitor-profiles.json) database to map brand-specific OSD preset names accurately, plus optional local overrides at `%LocalAppData%\DeskOSD\monitor-profiles.json`.
+- **Developer Tools (Raw VCP)** — Includes a collapsible **Developer Tools** panel in **Advanced** to read/write any hex VCP code directly and inspect raw capabilities strings.
 - **Resilient Fallback Mode** — If a monitor fails to return a capabilities string, DeskOSD safely probes common standard VCP codes without fabricating unverified input ports or modes.
 - **Multi-Monitor Ready** — Resolves friendly EDID display names via Windows `QueryDisplayConfig`, disambiguates identical dual monitors (`#1`, `#2`), and refreshes automatically on display hotplug.
 - **Hybrid Window & Optional System Tray** — Runs as a compact standalone window (`380 × 540`) with a toggleable **Keep in System Tray** option (**off by default**). When off, closing exits completely and leaves no tray icon behind.

@@ -11,7 +11,9 @@
     <RootNamespace>DeskOSD.App</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ApplicationIcon>Assets\deskosd.ico</ApplicationIcon>
-    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <NoWarn>$(NoWarn);WPF0001;WFO0003</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

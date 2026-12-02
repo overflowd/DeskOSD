@@ -8,3 +8,4 @@ TestResults/
 publish/
 docs/
 tests/
+*_wpftmp.csproj

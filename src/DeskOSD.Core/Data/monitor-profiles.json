@@ -1,0 +1,85 @@
+{
+  "profiles": [
+    {
+      "name": "Lenovo Legion R27qe",
+      "match": ["Lenovo Legion R27qe", "R27qe"],
+      "vcpOptions": {
+        "14": {
+          "01": "sRGB",
+          "05": "Warm",
+          "06": "Neutral",
+          "08": "Cool",
+          "0B": "User",
+          "0F": "DCI-P3"
+        }
+      }
+    },
+    {
+      "name": "Lenovo Legion Series",
+      "match": ["Lenovo Legion", "LEN R27", "LEN Y27", "LEN Y32"],
+      "vcpOptions": {
+        "14": {
+          "01": "sRGB",
+          "05": "Warm",
+          "06": "Neutral",
+          "08": "Cool",
+          "0B": "User",
+          "0F": "DCI-P3"
+        }
+      }
+    },
+    {
+      "name": "Dell UltraSharp / Gaming",
+      "match": ["DELL U", "DELL S", "DELL P", "DELL G", "DELL AW"],
+      "vcpOptions": {
+        "14": {
+          "01": "sRGB",
+          "04": "Warm (5000K)",
+          "05": "Standard (6500K)",
+          "06": "Cool (7500K)",
+          "08": "Cool (9300K)",
+          "0B": "Custom Color"
+        }
+      }
+    },
+    {
+      "name": "LG UltraGear / UltraFine",
+      "match": ["LG UltraGear", "LG ULTRAGEAR", "LG HDR", "LG UltraFine", "LG ULTRAFINE"],
+      "vcpOptions": {
+        "14": {
+          "01": "sRGB",
+          "04": "Warm",
+          "05": "Medium",
+          "08": "Cool",
+          "0B": "Custom"
+        }
+      }
+    },
+    {
+      "name": "ASUS ROG / ProArt / TUF",
+      "match": ["ASUS", "ROG", "ProArt", "VG27", "PG27", "PA27"],
+      "vcpOptions": {
+        "14": {
+          "01": "sRGB",
+          "04": "Warm",
+          "05": "Normal",
+          "08": "Cool",
+          "0B": "User Mode"
+        }
+      }
+    },
+    {
+      "name": "BenQ / ZOWIE / MOBIUZ",
+      "match": ["BenQ", "ZOWIE", "MOBIUZ"],
+      "vcpOptions": {
+        "14": {
+          "01": "sRGB",
+          "04": "Reddish (Warm)",
+          "05": "Normal",
+          "08": "Bluish (Cool)",
+          "0B": "User Define"
+        }
+      }
+    }
+  ]
+}

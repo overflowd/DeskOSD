@@ -12,8 +12,8 @@
         FontSize="13"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
-        TextOptions.TextFormattingMode="Display"
-        TextOptions.TextRenderingMode="ClearType"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="Auto"
         RenderOptions.ClearTypeHint="Enabled"
         WindowStartupLocation="CenterScreen">
 

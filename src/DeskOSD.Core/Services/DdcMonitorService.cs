@@ -11,14 +11,19 @@ public sealed class DdcMonitorService : IMonitorService
 
     private readonly IDdcBackend _backend;
     private readonly TimeSpan _commandPacing;
+    private readonly MonitorProfileDatabase _profileDatabase;
     private readonly SemaphoreSlim _stateLock = new(1, 1);
     private Dictionary<string, ManagedMonitor> _monitors = new(StringComparer.Ordinal);
     private bool _disposed;
 
-    public DdcMonitorService(IDdcBackend backend, TimeSpan? commandPacing = null)
+    public DdcMonitorService(
+        IDdcBackend backend,
+        TimeSpan? commandPacing = null,
+        MonitorProfileDatabase? profileDatabase = null)
     {
         _backend = backend ?? throw new ArgumentNullException(nameof(backend));
         _commandPacing = commandPacing ?? TimeSpan.FromMilliseconds(40);
+        _profileDatabase = profileDatabase ?? MonitorProfileDatabase.Default;
     }
 
     public async Task<IReadOnlyList<MonitorInfo>> GetMonitorsAsync(CancellationToken cancellationToken = default)
@@ -253,22 +258,35 @@ public sealed class DdcMonitorService : IMonitorService
                 isTransientFailure: r => !r.Success,
                 cancellationToken: cancellationToken).ConfigureAwait(false);
 
-            var hasAdvertisedValues = advertisedValues.Count > 0;
+            var cleanedAdvertised = CleanAdvertisedValues(code, advertisedValues);
+            var hasAdvertisedValues = cleanedAdvertised.Count > 0;
+
+            var effectiveCurrent = readResult.Success ? readResult.CurrentValue : (ushort)0;
+            if (readResult.Success && hasAdvertisedValues && cleanedAdvertised.All(v => v <= 0xFF) && effectiveCurrent > 0xFF)
+            {
+                // Some monitors include status flags in the high byte (SH) for 1-byte discrete codes
+                var lowByte = (ushort)(effectiveCurrent & 0xFF);
+                if (cleanedAdvertised.Contains(lowByte))
+                {
+                    effectiveCurrent = lowByte;
+                }
+            }
+
             VcpControlKind controlKind;
             IReadOnlyList<VcpOption> options;
 
             if (hasAdvertisedValues)
             {
                 controlKind = VcpControlKind.NonContinuous;
-                var optionList = advertisedValues
-                    .Select(v => new VcpOption(v, MccsCatalog.FormatOptionLabel(code, v)))
+                var optionList = cleanedAdvertised
+                    .Select(v => new VcpOption(v, ResolveOptionLabel(parsed.Model, managed.Info.FriendlyName, code, v, cleanedAdvertised)))
                     .ToList();
 
-                if (readResult.Success && optionList.All(o => o.Value != readResult.CurrentValue))
+                if (readResult.Success && optionList.All(o => o.Value != effectiveCurrent))
                 {
                     optionList.Add(new VcpOption(
-                        readResult.CurrentValue,
-                        MccsCatalog.FormatOptionLabel(code, readResult.CurrentValue)));
+                        effectiveCurrent,
+                        ResolveOptionLabel(parsed.Model, managed.Info.FriendlyName, code, effectiveCurrent, cleanedAdvertised)));
                 }
 
                 options = optionList;
@@ -276,9 +294,9 @@ public sealed class DdcMonitorService : IMonitorService
             else if (def.IsUniversalEnum)
             {
                 controlKind = VcpControlKind.NonContinuous;
-                options = def.KnownValues
-                    .OrderBy(kv => kv.Key)
-                    .Select(kv => new VcpOption(kv.Key, MccsCatalog.FormatOptionLabel(code, kv.Key)))
+                var universalValues = def.KnownValues.Keys.OrderBy(k => k).ToList();
+                options = universalValues
+                    .Select(k => new VcpOption(k, ResolveOptionLabel(parsed.Model, managed.Info.FriendlyName, code, k, universalValues)))
                     .ToList();
             }
             else if (def.ControlKind == VcpControlKind.Continuous && readResult.Success && readResult.MaxValue > 0)
@@ -297,7 +315,7 @@ public sealed class DdcMonitorService : IMonitorService
                 Name: def.Name,
                 Category: def.Category,
                 ControlKind: controlKind,
-                CurrentValue: readResult.Success ? readResult.CurrentValue : (ushort)0,
+                CurrentValue: effectiveCurrent,
                 MaxValue: readResult.Success ? readResult.MaxValue : (ushort)100,
                 IsReadable: readResult.Success,
                 RequiresConfirmation: def.RequiresConfirmation,
@@ -406,6 +424,51 @@ public sealed class DdcMonitorService : IMonitorService
             await m.Queue.DisposeAsync().ConfigureAwait(false);
             m.Handle.Dispose();
         }
+    }
+
+    private string ResolveOptionLabel(
+        string? modelName,
+        string? friendlyName,
+        byte code,
+        ushort value,
+        IReadOnlyList<ushort> advertisedValues)
+    {
+        if (_profileDatabase.TryResolveOptionLabel(modelName, friendlyName, code, value, out var profileLabel))
+        {
+            return profileLabel;
+        }
+
+        // For generic monitors with a single User color slot (0x0B without 0x0C/0x0D), show "User"
+        if (code == 0x14 && value == 0x0B && !advertisedValues.Contains((ushort)0x0C) && !advertisedValues.Contains((ushort)0x0D))
+        {
+            return "User";
+        }
+
+        return MccsCatalog.FormatOptionLabel(code, value);
+    }
+
+    private static IReadOnlyList<ushort> CleanAdvertisedValues(byte code, IReadOnlyList<ushort> rawValues)
+    {
+        if (code != 0x72 || rawValues.Count == 0)
+        {
+            return rawValues;
+        }
+
+        // Some monitors (e.g. Lenovo Legion) prepend MCCS 2.2a Gamma header bytes (like 0x05, 0xFB)
+        // ahead of real single-byte Gamma values (0x00, 0x50=1.8, 0x64=2.0, 0x78=2.2, 0x8C=2.4, 0xA0=2.6).
+        var hasStandardGammaPoints = rawValues.Any(v => v is >= 0x32 and <= 0xFA);
+        if (!hasStandardGammaPoints)
+        {
+            return rawValues;
+        }
+
+        var cleaned = rawValues
+            .Where(v => v == 0x00 || v is >= 0x32 and <= 0xFA)
+            .Distinct()
+            .OrderBy(v => v)
+            .ToList();
+
+        return cleaned.Count > 0 ? cleaned : rawValues;
     }
 
     private void ThrowIfDisposed()

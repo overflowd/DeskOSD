@@ -5,9 +5,9 @@
         xmlns:vm="clr-namespace:DeskOSD.App.ViewModels"
         Title="DeskOSD"
         Width="400"
-        Height="540"
+        Height="145"
         MinWidth="340"
-        MinHeight="420"
+        MinHeight="135"
         WindowStartupLocation="CenterScreen">
 
     <Window.Resources>
@@ -214,6 +214,7 @@
         <!-- Category Tabs -->
         <TabControl x:Name="CategoryTabs"
                     Grid.Row="4"
+                    Visibility="{Binding IsContentReady, Converter={StaticResource BoolToVisibility}}"
                     Foreground="{DynamicResource TextFillColorPrimaryBrush}">
             <TabControl.Template>
                 <ControlTemplate TargetType="TabControl">

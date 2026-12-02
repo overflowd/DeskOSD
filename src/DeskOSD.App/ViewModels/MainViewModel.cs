@@ -15,6 +15,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     private MonitorInfo? _selectedMonitor;
     private bool _isLoading;
+    private bool _hasInitialized;
     private bool _isSettingsOpen;
     private bool _keepInSystemTray;
     private bool _suppressSettingsSave;
@@ -84,8 +85,16 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public bool IsLoading
     {
         get => _isLoading;
-        private set => SetProperty(ref _isLoading, value);
+        private set
+        {
+            if (SetProperty(ref _isLoading, value))
+            {
+                OnPropertyChanged(nameof(IsContentReady));
+            }
+        }
     }
+
+    public bool IsContentReady => _hasInitialized && !_isLoading;
 
     public bool IsSettingsOpen
     {
@@ -230,7 +239,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             {
                 _refreshCts = null;
                 refreshCts.Dispose();
+                _hasInitialized = true;
                 IsLoading = false;
+                OnPropertyChanged(nameof(IsContentReady));
             }
         }
     }
@@ -316,7 +327,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             if (_loadCts == cts && _refreshCts is null)
             {
+                _hasInitialized = true;
                 IsLoading = false;
+                OnPropertyChanged(nameof(IsContentReady));
             }
         }
     }

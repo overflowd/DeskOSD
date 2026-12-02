@@ -10,7 +10,14 @@ namespace DeskOSD.App.Views;
 
 public partial class MainWindow : Window
 {
+    private const double CompactLoadingHeight = 145;
+    private const double CompactMinHeight = 135;
+    private const double ExpandedMinHeight = 420;
+    private const double DefaultExpandedHeight = 540;
+
     private readonly MainViewModel _viewModel;
+    private double _expandedHeight = DefaultExpandedHeight;
+    private bool _isCompact = true;
     private bool _isExplicitExit;
 
     public MainWindow(MainViewModel viewModel)
@@ -35,16 +42,60 @@ public partial class MainWindow : Window
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
         await _viewModel.InitializeAsync();
+        SyncWindowSizeForContent();
         EnsureVisibleTabSelected();
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(MainViewModel.HasDisplayTab)
+        if (e.PropertyName is nameof(MainViewModel.IsContentReady)
+            or nameof(MainViewModel.HasDisplayTab)
             or nameof(MainViewModel.HasColorTab)
             or nameof(MainViewModel.HasInputAudioTab))
         {
-            Dispatcher.BeginInvoke(EnsureVisibleTabSelected);
+            Dispatcher.BeginInvoke(() =>
+            {
+                SyncWindowSizeForContent();
+                if (_viewModel.IsContentReady)
+                {
+                    EnsureVisibleTabSelected();
+                }
+            });
+        }
+    }
+
+    private void SyncWindowSizeForContent()
+    {
+        if (WindowState != WindowState.Normal)
+        {
+            return;
+        }
+
+        if (_viewModel.IsContentReady)
+        {
+            if (_isCompact)
+            {
+                _isCompact = false;
+                MinHeight = ExpandedMinHeight;
+                Height = Math.Max(_expandedHeight, ExpandedMinHeight);
+
+                var workArea = SystemParameters.WorkArea;
+                if (Top + Height > workArea.Bottom)
+                {
+                    Top = Math.Max(workArea.Top, workArea.Bottom - Height);
+                }
+            }
+        }
+        else if (!_isCompact)
+        {
+            if (ActualHeight >= ExpandedMinHeight)
+            {
+                _expandedHeight = ActualHeight;
+            }
+
+            _isCompact = true;
+            MinHeight = CompactMinHeight;
+            Height = CompactLoadingHeight;
         }
     }
 

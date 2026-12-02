@@ -31,7 +31,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public ObservableCollection<VcpFeatureViewModel> DisplayFeatures { get; } = [];
     public ObservableCollection<VcpFeatureViewModel> ColorFeatures { get; } = [];
     public ObservableCollection<VcpFeatureViewModel> InputAudioFeatures { get; } = [];
-    public ObservableCollection<VcpFeatureViewModel> AdvancedFeatures { get; } = [];
 
     public RawVcpViewModel RawVcp { get; }
     public AsyncRelayCommand RefreshCommand { get; }
@@ -81,8 +80,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public bool HasDisplayTab => DisplayFeatures.Count > 0;
     public bool HasColorTab => ColorFeatures.Count > 0;
     public bool HasInputAudioTab => InputAudioFeatures.Count > 0;
-    public bool HasAdvancedFeatures => AdvancedFeatures.Count > 0;
-    public string AdvancedFeaturesHeader => $"Manufacturer-Specific Controls ({AdvancedFeatures.Count})";
 
     public bool IsLoading
     {
@@ -271,12 +268,11 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             var adjustableCount = 0;
             foreach (var feature in result.Features)
             {
-                if (feature.IsProtocolInternal)
+                if (feature.IsProtocolInternal || feature.IsVendorSpecific)
                 {
                     continue;
                 }
 
-                adjustableCount++;
                 var vm = new VcpFeatureViewModel(
                     result.Monitor.Id,
                     feature,
@@ -288,15 +284,18 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 {
                     case VcpCategory.Display:
                         DisplayFeatures.Add(vm);
+                        adjustableCount++;
                         break;
                     case VcpCategory.Color:
                         ColorFeatures.Add(vm);
+                        adjustableCount++;
                         break;
                     case VcpCategory.InputAudio:
                         InputAudioFeatures.Add(vm);
+                        adjustableCount++;
                         break;
                     default:
-                        AdvancedFeatures.Add(vm);
+                        vm.Dispose();
                         break;
                 }
             }
@@ -363,7 +362,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         DisposeCollection(DisplayFeatures);
         DisposeCollection(ColorFeatures);
         DisposeCollection(InputAudioFeatures);
-        DisposeCollection(AdvancedFeatures);
         NotifyTabVisibility();
     }
 
@@ -382,8 +380,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(HasDisplayTab));
         OnPropertyChanged(nameof(HasColorTab));
         OnPropertyChanged(nameof(HasInputAudioTab));
-        OnPropertyChanged(nameof(HasAdvancedFeatures));
-        OnPropertyChanged(nameof(AdvancedFeaturesHeader));
     }
 
     private void SetStatus(string message) => StatusMessage = message;

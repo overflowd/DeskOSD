@@ -229,6 +229,15 @@ public sealed class VcpFeatureViewModel : ObservableObject, IDisposable
 
     private async Task ApplyDiscreteSelectionAsync(VcpOption target, VcpOption? previous)
     {
+        // Yield out of WPF BindingExpression.UpdateSource() so reverting SelectedOption
+        // on cancel or failure is never ignored by the ComboBox binding.
+        await Task.Yield();
+
+        if (_disposed)
+        {
+            return;
+        }
+
         if (MccsCatalog.RequiresConfirmationForValue(Code, target.Value))
         {
             var message = MccsCatalog.GetConfirmationMessage(Code, target.Value);

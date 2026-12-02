@@ -1,3 +1,4 @@
+using System.Globalization;
 using DeskOSD.Core.Models;
 
 namespace DeskOSD.Core.Mccs;
@@ -29,11 +30,14 @@ public static class MccsCatalog
         [0x13] = "HDMI-3",
         [0x14] = "HDMI-4",
         [0x19] = "USB-C / DP-Alt",
-        [0x1B] = "USB-C"
+        [0x1A] = "USB-C 2",
+        [0x1B] = "USB-C",
+        [0x1C] = "Thunderbolt / USB-C"
     };
 
     private static readonly IReadOnlyDictionary<ushort, string> ColorPresetValues = new Dictionary<ushort, string>
     {
+        [0x00] = "Default",
         [0x01] = "sRGB",
         [0x02] = "Display Native",
         [0x03] = "4000K",
@@ -61,7 +65,92 @@ public static class MccsCatalog
         [0x07] = "Professional",
         [0x08] = "Standard (Low Power)",
         [0x09] = "Standard (Bright)",
-        [0x0A] = "Demonstration"
+        [0x0A] = "Demonstration",
+        [0x0B] = "Dynamic Contrast",
+        [0x0C] = "sRGB",
+        [0x0D] = "Reading / Low Blue Light",
+        [0x0E] = "HDR",
+        [0x0F] = "Custom"
+    };
+
+    private static readonly IReadOnlyDictionary<ushort, string> DisplayScalingValues = new Dictionary<ushort, string>
+    {
+        [0x01] = "Native (1:1)",
+        [0x02] = "Aspect Ratio (Fit)",
+        [0x03] = "Max Vertical (Keep Aspect)",
+        [0x04] = "Max Horizontal (Keep Aspect)",
+        [0x05] = "Full Screen (Stretch)",
+        [0x06] = "Max Horizontal (Stretch)",
+        [0x07] = "Linear Expansion",
+        [0x08] = "Non-Linear Expansion",
+        [0x09] = "Fill Screen",
+        [0x0A] = "Aspect Ratio"
+    };
+
+    private static readonly IReadOnlyDictionary<ushort, string> ScreenOrientationValues = new Dictionary<ushort, string>
+    {
+        [0x01] = "0° (Landscape)",
+        [0x02] = "90° (Portrait)",
+        [0x03] = "180° (Landscape Flipped)",
+        [0x04] = "270° (Portrait Flipped)"
+    };
+
+    private static readonly IReadOnlyDictionary<ushort, string> ScanModeValues = new Dictionary<ushort, string>
+    {
+        [0x00] = "Normal",
+        [0x01] = "Underscan",
+        [0x02] = "Overscan",
+        [0x03] = "Widescreen"
+    };
+
+    private static readonly IReadOnlyDictionary<ushort, string> ImageModeValues = new Dictionary<ushort, string>
+    {
+        [0x00] = "Default",
+        [0x01] = "Full",
+        [0x02] = "Zoom",
+        [0x03] = "Squeeze",
+        [0x04] = "Variable"
+    };
+
+    private static readonly IReadOnlyDictionary<ushort, string> StereoVideoValues = new Dictionary<ushort, string>
+    {
+        [0x00] = "Off (2D)",
+        [0x01] = "Field Sequential (Right First)",
+        [0x02] = "Field Sequential (Left First)",
+        [0x03] = "2-Way Interleaved (Right First)",
+        [0x04] = "2-Way Interleaved (Left First)",
+        [0x05] = "4-Way Interleaved (Display 0)",
+        [0x06] = "4-Way Interleaved (Display 1)",
+        [0x07] = "Side-by-Side"
+    };
+
+    private static readonly IReadOnlyDictionary<ushort, string> SubPixelLayoutValues = new Dictionary<ushort, string>
+    {
+        [0x01] = "RGB Vertical Stripe",
+        [0x02] = "RGB Horizontal Stripe",
+        [0x03] = "BGR Vertical Stripe",
+        [0x04] = "BGR Horizontal Stripe",
+        [0x05] = "Quad-Pixel (RGGB)",
+        [0x06] = "Quad-Pixel (GRBG)",
+        [0x07] = "Delta (Triad)",
+        [0x08] = "Mosaic"
+    };
+
+    private static readonly IReadOnlyDictionary<ushort, string> SourceColorCodingValues = new Dictionary<ushort, string>
+    {
+        [0x01] = "RGB",
+        [0x02] = "YPbPr (BT.601)",
+        [0x03] = "YPbPr (BT.709)",
+        [0x04] = "YCbCr (BT.601)",
+        [0x05] = "YCbCr (BT.709)"
+    };
+
+    private static readonly IReadOnlyDictionary<ushort, string> OutputSelectValues = new Dictionary<ushort, string>
+    {
+        [0x01] = "VGA",
+        [0x02] = "DVI",
+        [0x03] = "HDMI",
+        [0x04] = "DisplayPort"
     };
 
     private static readonly IReadOnlyDictionary<ushort, string> AudioMuteValues = new Dictionary<ushort, string>
@@ -144,9 +233,8 @@ public static class MccsCatalog
         [0x87] = new(0x87, "Sharpness", VcpCategory.Display, VcpControlKind.Continuous, false, null, EmptyValues),
         [0x8A] = new(0x8A, "Color Saturation", VcpCategory.Display, VcpControlKind.Continuous, false, null, EmptyValues),
         [0xDC] = new(0xDC, "Display Mode", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, DisplayModeValues),
-        [0x52] = new(0x52, "Active Control", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, EmptyValues),
-        [0x86] = new(0x86, "Display Scaling", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, EmptyValues),
-        [0xAA] = new(0xAA, "Screen Orientation", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, EmptyValues),
+        [0x86] = new(0x86, "Display Scaling", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, DisplayScalingValues),
+        [0xAA] = new(0xAA, "Screen Orientation", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, ScreenOrientationValues),
 
         // Color
         [0x14] = new(0x14, "Color Preset", VcpCategory.Color, VcpControlKind.NonContinuous, false, null, ColorPresetValues),
@@ -240,6 +328,7 @@ public static class MccsCatalog
         [0x1E] = new(0x1E, "Auto Setup", VcpCategory.Display, VcpControlKind.WriteOnly, false, null, EmptyValues),
         [0x20] = new(0x20, "Horizontal Position", VcpCategory.Display, VcpControlKind.Continuous, false, null, EmptyValues),
         [0x30] = new(0x30, "Vertical Position", VcpCategory.Display, VcpControlKind.Continuous, false, null, EmptyValues),
+        [0x52] = new(0x52, "Active Control (Last OSD Change)", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues),
         [0x64] = new(0x64, "Audio Treble", VcpCategory.InputAudio, VcpControlKind.Continuous, false, null, EmptyValues),
         [0x66] = new(0x66, "Audio Bass", VcpCategory.InputAudio, VcpControlKind.Continuous, false, null, EmptyValues),
         [0x68] = new(0x68, "Audio Balance", VcpCategory.InputAudio, VcpControlKind.Continuous, false, null, EmptyValues),
@@ -249,18 +338,18 @@ public static class MccsCatalog
         [0xAC] = new(0xAC, "Horizontal Frequency", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues),
         [0xAE] = new(0xAE, "Vertical Frequency", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues),
         [0xB0] = new(0xB0, "Settings Store/Restore", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues),
-        [0xB2] = new(0xB2, "Sub-Pixel Layout", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues),
+        [0xB2] = new(0xB2, "Sub-Pixel Layout", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, SubPixelLayoutValues),
         [0xB4] = new(0xB4, "Source Timing Mode", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues),
-        [0xB5] = new(0xB5, "Source Color Coding", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues),
+        [0xB5] = new(0xB5, "Source Color Coding", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, SourceColorCodingValues),
         [0xB6] = new(0xB6, "Display Technology", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, DisplayTechnologyValues),
         [0xC0] = new(0xC0, "Display Usage Time (Hours)", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues),
         [0xC6] = new(0xC6, "Application Enable Key", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues),
         [0xC8] = new(0xC8, "Display Controller Type", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues),
         [0xC9] = new(0xC9, "Display Firmware Level", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues),
-        [0xD0] = new(0xD0, "Output Select", VcpCategory.InputAudio, VcpControlKind.NonContinuous, false, null, EmptyValues),
-        [0xD4] = new(0xD4, "Stereo Video Mode", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, EmptyValues),
-        [0xDA] = new(0xDA, "Scan Mode", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, EmptyValues),
-        [0xDB] = new(0xDB, "Image Mode", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, EmptyValues),
+        [0xD0] = new(0xD0, "Output Select", VcpCategory.InputAudio, VcpControlKind.NonContinuous, false, null, OutputSelectValues),
+        [0xD4] = new(0xD4, "Stereo Video Mode", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, StereoVideoValues),
+        [0xDA] = new(0xDA, "Scan Mode", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, ScanModeValues),
+        [0xDB] = new(0xDB, "Image Mode", VcpCategory.Display, VcpControlKind.NonContinuous, false, null, ImageModeValues),
         [0xDE] = new(0xDE, "Scratch Pad", VcpCategory.Advanced, VcpControlKind.Continuous, false, null, EmptyValues),
         [0xDF] = new(0xDF, "VCP Version", VcpCategory.Advanced, VcpControlKind.NonContinuous, false, null, EmptyValues)
     };
@@ -286,13 +375,43 @@ public static class MccsCatalog
 
     public static string FormatOptionLabel(byte code, ushort value)
     {
+        if (code == 0x72)
+        {
+            return FormatGammaLabel(value);
+        }
+
         if (Definitions.TryGetValue(code, out var def)
             && def.KnownValues.TryGetValue(value, out var knownLabel))
         {
             return knownLabel;
         }
 
-        return $"Mode {value}";
+        return $"Preset {value}";
+    }
+
+    private static string FormatGammaLabel(ushort value)
+    {
+        if (value == 0)
+        {
+            return "Default";
+        }
+
+        // 16-bit MCCS Gamma (SH << 8 | SL): SH encodes (gamma - 1.00) * 100
+        if (value >= 0x3200)
+        {
+            var sh = value >> 8;
+            var gamma = 1.0 + (sh / 100.0);
+            return string.Create(CultureInfo.InvariantCulture, $"Gamma {gamma:0.0#}");
+        }
+
+        // Single-byte MCCS Gamma encoding (e.g. 0x50 = 1.8, 0x64 = 2.0, 0x78 = 2.2, 0x8C = 2.4)
+        if (value is >= 0x32 and <= 0xFA)
+        {
+            var gamma = 1.0 + (value / 100.0);
+            return string.Create(CultureInfo.InvariantCulture, $"Gamma {gamma:0.0#}");
+        }
+
+        return $"Gamma Preset {value}";
     }
 
     public static bool RequiresConfirmationForValue(byte code, ushort targetValue)

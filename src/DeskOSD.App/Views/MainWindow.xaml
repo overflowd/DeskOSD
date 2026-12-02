@@ -240,9 +240,50 @@
                 </ControlTemplate>
             </TabControl.Template>
             <TabControl.Resources>
-                <Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
-                    <Setter Property="Padding" Value="9,6" />
+                <Style TargetType="TabItem">
+                    <Setter Property="MinWidth" Value="0" />
+                    <Setter Property="Padding" Value="10,7" />
+                    <Setter Property="Margin" Value="0,0,2,0" />
                     <Setter Property="FontSize" Value="12.5" />
+                    <Setter Property="Cursor" Value="Hand" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="TabItem">
+                                <Border x:Name="TabBorder"
+                                        Background="Transparent"
+                                        CornerRadius="4,4,0,0"
+                                        Padding="{TemplateBinding Padding}">
+                                    <Grid>
+                                        <ContentPresenter x:Name="ContentSite"
+                                                          ContentSource="Header"
+                                                          HorizontalAlignment="Center"
+                                                          VerticalAlignment="Center"
+                                                          RecognizesAccessKey="True"
+                                                          Opacity="0.68" />
+                                        <Border x:Name="ActiveIndicator"
+                                                Height="2"
+                                                CornerRadius="1"
+                                                Background="{TemplateBinding Foreground}"
+                                                VerticalAlignment="Bottom"
+                                                Margin="0,0,0,-7"
+                                                Visibility="Collapsed" />
+                                    </Grid>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="TabBorder" Property="Background" Value="#18888888" />
+                                        <Setter TargetName="ContentSite" Property="Opacity" Value="0.92" />
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="TabBorder" Property="Background" Value="#14888888" />
+                                        <Setter TargetName="ContentSite" Property="Opacity" Value="1.0" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                        <Setter TargetName="ActiveIndicator" Property="Visibility" Value="Visible" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
                 </Style>
             </TabControl.Resources>
             <TabItem x:Name="DisplayTab"

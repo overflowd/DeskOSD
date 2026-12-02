@@ -212,7 +212,9 @@
         </Border>
 
         <!-- Category Tabs -->
-        <TabControl x:Name="CategoryTabs" Grid.Row="4">
+        <TabControl x:Name="CategoryTabs"
+                    Grid.Row="4"
+                    Foreground="{DynamicResource TextFillColorPrimaryBrush}">
             <TabControl.Template>
                 <ControlTemplate TargetType="TabControl">
                     <Grid KeyboardNavigation.TabNavigation="Local">
@@ -235,12 +237,14 @@
                         <ContentPresenter x:Name="PART_SelectedContentHost"
                                           Grid.Row="1"
                                           ContentSource="SelectedContent"
+                                          TextElement.Foreground="{TemplateBinding Foreground}"
                                           SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
                     </Grid>
                 </ControlTemplate>
             </TabControl.Template>
             <TabControl.Resources>
-                <Style TargetType="TabItem">
+                <Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
+                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
                     <Setter Property="MinWidth" Value="0" />
                     <Setter Property="Padding" Value="10,7" />
                     <Setter Property="Margin" Value="0,0,2,0" />
@@ -256,6 +260,7 @@
                                     <Grid>
                                         <ContentPresenter x:Name="ContentSite"
                                                           ContentSource="Header"
+                                                          TextElement.Foreground="{TemplateBinding Foreground}"
                                                           HorizontalAlignment="Center"
                                                           VerticalAlignment="Center"
                                                           RecognizesAccessKey="True"

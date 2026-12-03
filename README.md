@@ -82,22 +82,6 @@ DeskOSD.sln
 
 Settings are stored locally at `%LocalAppData%\DeskOSD\settings.json`.
 
-## Testing
-
-`tests/DeskOSD.Core.Tests` contains a headless xUnit test suite that runs without physical DDC/CI hardware by mocking the Win32 hardware seam (`IDdcBackend` / `IMonitorService`):
-
-- **MCCS Capabilities & Catalog (`MccsCapabilitiesParserTests`, `MccsCatalogTests`):** Fault-tolerant parsing (truncated, unbalanced, mixed-case capability strings), standard VCP definitions, confirmation guards, and label formatting.
-- **Monitor Profile Database (`MonitorProfileDatabaseTests`):** Built-in brand/model matching, specificity precedence, and user JSON override/corrupt-file fallback.
-- **DDC/CI Command Queue & Service (`MonitorCommandQueueTests`, `DdcMonitorServiceTests`):** Strict per-monitor serialization, coalesced slider writes, transient retries, handle disposal, duplicate-monitor disambiguation, Gamma header cleanup, and fallback probing rules.
-- **Settings & Input Parsing (`JsonSettingsStoreTests`, `HexParserTests`):** Atomic JSON settings persistence, corrupt-file recovery, and hex/decimal input parsing.
-- **ViewModels (`VcpFeatureViewModelTests`, `MainViewModelTests`):** Debounced slider flushes, stale write protection, confirmation cancellation reverts, RGB Gain dependency locking, tray toggle persistence, and overlapping refresh handling.
-
-Run all tests with:
-
-```powershell
-dotnet test DeskOSD.sln -c Release
-```
-
 ## Roadmap
 
 - Saved hardware profiles / presets (e.g., Night, Work, Gaming)

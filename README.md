@@ -54,6 +54,9 @@ cd DeskOSD
 # Build in Release mode
 dotnet build DeskOSD.sln -c Release
 
+# Run the unit test suite
+dotnet test DeskOSD.sln -c Release
+
 # Launch DeskOSD
 dotnet run --project src/DeskOSD.App/DeskOSD.App.csproj -c Release
 ```
@@ -70,12 +73,30 @@ dotnet publish src/DeskOSD.App/DeskOSD.App.csproj -c Release -r win-x64 --self-c
 DeskOSD.sln
 ├── assets/
 │   └── deskosd-icon.png         # App icon asset
-└── src/
-    ├── DeskOSD.Core/            # Win32 dxva2/user32 P/Invoke, MCCS parser & catalog, serialized I2C queue, JSON settings
-    └── DeskOSD.App/             # .NET 9 WPF Fluent UI, MVVM ViewModels, optional tray & single-instance services
+├── src/
+│   ├── DeskOSD.Core/            # Win32 dxva2/user32 P/Invoke, MCCS parser & catalog, monitor profiles, serialized I2C queue, JSON settings
+│   └── DeskOSD.App/             # .NET 9 WPF Fluent UI, MVVM ViewModels, optional tray & single-instance services
+└── tests/
+    └── DeskOSD.Core.Tests/      # Headless xUnit test suite covering Core and App ViewModels
 ```
 
 Settings are stored locally at `%LocalAppData%\DeskOSD\settings.json`.
+
+## Testing
+
+`tests/DeskOSD.Core.Tests` contains a headless xUnit test suite that runs without physical DDC/CI hardware by mocking the Win32 hardware seam (`IDdcBackend` / `IMonitorService`):
+
+- **MCCS Capabilities & Catalog (`MccsCapabilitiesParserTests`, `MccsCatalogTests`):** Fault-tolerant parsing (truncated, unbalanced, mixed-case capability strings), standard VCP definitions, confirmation guards, and label formatting.
+- **Monitor Profile Database (`MonitorProfileDatabaseTests`):** Built-in brand/model matching, specificity precedence, and user JSON override/corrupt-file fallback.
+- **DDC/CI Command Queue & Service (`MonitorCommandQueueTests`, `DdcMonitorServiceTests`):** Strict per-monitor serialization, coalesced slider writes, transient retries, handle disposal, duplicate-monitor disambiguation, Gamma header cleanup, and fallback probing rules.
+- **Settings & Input Parsing (`JsonSettingsStoreTests`, `HexParserTests`):** Atomic JSON settings persistence, corrupt-file recovery, and hex/decimal input parsing.
+- **ViewModels (`VcpFeatureViewModelTests`, `MainViewModelTests`):** Debounced slider flushes, stale write protection, confirmation cancellation reverts, RGB Gain dependency locking, tray toggle persistence, and overlapping refresh handling.
+
+Run all tests with:
+
+```powershell
+dotnet test DeskOSD.sln -c Release
+```
 
 ## Roadmap
 

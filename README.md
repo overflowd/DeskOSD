@@ -13,6 +13,7 @@
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-222222?style=flat-square&logo=windows" alt="Windows 10 / 11" />
   <img src="https://img.shields.io/badge/.NET-9.0%20WPF-444444?style=flat-square&logo=dotnet" alt=".NET 9 WPF" />
   <img src="https://img.shields.io/badge/Protocol-DDC%2FCI%20(MCCS)-666666?style=flat-square" alt="DDC/CI MCCS" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-777777?style=flat-square" alt="MIT License" /></a>
 </p>
 
 ---
@@ -87,3 +88,7 @@ Settings are stored locally at `%LocalAppData%\DeskOSD\settings.json`.
 
 - Saved hardware profiles / presets (e.g., Night, Work, Gaming)
 - Global keyboard shortcuts
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
